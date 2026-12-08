@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호텔 통합 관제센터 표준 업무 대응 매뉴얼 v4 (3대 영역 계층형)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .blank-unfilled {
+      display: inline-block;
+      background-color: #fef3c7;
+      color: #92400e;
+      border-bottom: 2px dashed #f59e0b;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .blank-filled {
+      display: inline-block;
+      background-color: #e0e7ff;
+      color: #1e3a8a;
+      border: 1px solid #a5b4fc;
+      padding: 0 6px;
+      border-radius: 9999px;
+      font-weight: 700;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+  <!-- Top Global Header & Common Navigation Bar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shrink-0 z-30">
+    <div class="h-14 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <!-- Brand / Home Link -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="#/overview" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-extrabold text-white shadow-sm group-hover:bg-indigo-400 transition">
+            관제
+          </div>
+          <div>
+            <h1 class="text-sm lg:text-base font-bold tracking-tight leading-none">호텔 통합 관제센터 표준 매뉴얼</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">홈(3대 영역) → 1차(관제 처리 항목) → 2차(처리 FLOW·점주 이관) → 3차(상세 멘트·예외·시스템)</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Global Search -->
+      <div class="flex-1 max-w-md mx-2">
+        <div class="relative">
+          <input
+            type="text"
+            id="globalSearch"
+            placeholder="업무·멘트·시스템 즉시 검색 (예: 플렉티, 도어락, 추가 인원, 5분 콜백...)"
+            class="w-full bg-slate-800 text-xs sm:text-sm text-white placeholder-slate-400 rounded-lg pl-8 pr-7 py-1.5 border border-slate-700 focus:outline-none focus:border-indigo-400"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <button id="clearSearchBtn" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleBlankPanel()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+          <span>✏️ 빈칸 치환기</span>
+          <span id="filledCountBadge" class="bg-indigo-800 text-indigo-100 px-1.5 py-0.5 rounded text-[10px]">0/18</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Common Function Bar: Home / Prev Step / Breadcrumb / Cross-Menu Switcher -->
+    <div id="commonNavBar" class="bg-slate-800/90 border-t border-slate-700/80 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Left: Home + Back + Breadcrumb -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="#/overview" class="inline-flex items-center gap-1 bg-slate-700 hover:bg-slate-600 text-white font-bold px-2.5 py-1 rounded-md transition">
+          <span>🏠</span><span>홈으로</span>
+        </a>
+        <button id="backStepBtn" onclick="goPrevStep()" class="inline-flex items-center gap-1 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:pointer-events-none text-white font-bold px-2.5 py-1 rounded-md transition">
+          <span>←</span><span>이전 단계</span>
+        </button>
+        <div id="breadcrumbTrail" class="flex items-center gap-1.5 text-slate-300 pl-1 font-medium">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Right: Quick Menu Switcher -->
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <span class="text-[11px] text-slate-400 mr-1 hidden xl:inline">바로가기:</span>
+        <a href="#/overview" data-menu="overview" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">홈 (3대 영역)</a>
+        <a href="#/domain/reservation" data-menu="reservation" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">📅 예약관리 (3)</a>
+        <a href="#/domain/checkinout" data-menu="checkinout" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">🔑 체크인&amp;아웃 (5)</a>
+        <a href="#/domain/callcenter" data-menu="callcenter" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">📞 전화응대 (7)</a>
+        <a href="#/escalation" data-menu="escalation" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">📲 점주 이관(PUSH)</a>
+        <a href="#/shifts/a" data-menu="shift-a" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">A조</a>
+        <a href="#/shifts/b" data-menu="shift-b" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">B조</a>
+        <a href="#/shifts/c" data-menu="shift-c" class="quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition">C조</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-60 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 overflow-y-auto hidden lg:flex">
+      <div class="p-3 space-y-5">
+        <div>
+          <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">0단계 · 홈 (전체 체계)</div>
+          <nav class="space-y-1">
+            <a href="#/overview" data-route="/overview" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span>🏠</span>
+              <span>3대 업무 체계 &amp; 수단 배분</span>
+            </a>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1단계 · 관제 컨트롤 3대 영역</div>
+          <nav class="space-y-1">
+            <a href="#/domain/reservation" data-route="/domain/reservation" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span>📅</span><span>1. 예약관리</span></span>
+              <span class="text-[11px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">3항목</span>
+            </a>
+            <a href="#/domain/checkinout" data-route="/domain/checkinout" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span>🔑</span><span>2. 체크인&amp;아웃</span></span>
+              <span class="text-[11px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">5항목</span>
+            </a>
+            <a href="#/domain/callcenter" data-route="/domain/callcenter" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span>📞</span><span>3. 전화응대</span></span>
+              <span class="text-[11px] bg-violet-50 text-violet-700 px-1.5 py-0.5 rounded font-bold">7항목</span>
+            </a>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">이슈 이관 · 현장 조치</div>
+          <nav class="space-y-1">
+            <a href="#/escalation" data-route="/escalation" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span>📲</span><span>점주 이관(APP PUSH) 기준</span></span>
+              <span class="text-[10px] bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded font-bold">이관</span>
+            </a>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">근무조별 인수인계서</div>
+          <nav class="space-y-1">
+            <a href="#/shifts/a" data-route="/shifts/a" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-600"></span><span>A조 주간반</span></span>
+              <span class="text-[10px] text-slate-400">09~17시</span>
+            </a>
+            <a href="#/shifts/b" data-route="/shifts/b" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>B조 저녁피크반</span></span>
+              <span class="text-[10px] text-slate-400">17~01시</span>
+            </a>
+            <a href="#/shifts/c" data-route="/shifts/c" class="nav-link flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+              <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-700"></span><span>C조 심야새벽반</span></span>
+              <span class="text-[10px] text-slate-400">01~09시</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Depth Guide Box -->
+      <div class="p-3 m-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 space-y-1.5">
+        <div class="font-extrabold text-slate-800">🧭 4단계 클릭 탐색 구조</div>
+        <ul class="space-y-1 text-[11px]">
+          <li><b>홈:</b> 3대 업무 영역 &amp; 역할 분담</li>
+          <li><b>1차:</b> 관제 컨트롤 항목 리스트</li>
+          <li><b>2차:</b> 1차 셀프 → 2차 관제 → 3차 점주 이관 구조</li>
+          <li><b>3차:</b> 표준 멘트 · 예외 대처 · 연동 시스템</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Center Main Content Area -->
+    <main id="mainContent" class="flex-1 overflow-y-auto p-4 lg:p-6 pb-16">
+      <!-- Dynamic View Injected Here -->
+    </main>
+
+    <!-- Right Collapsible Blank Replacer Panel -->
+    <aside id="blankPanel" class="w-72 bg-white border-l border-slate-200 flex flex-col shrink-0 overflow-hidden transition-all duration-200">
+      <div class="p-3.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <span>✏️ 실시간 빈칸 치환기</span>
+          </h2>
+          <p class="text-[11px] text-indigo-700 mt-0.5">입력 즉시 3차 상세 멘트에 반영</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="fillSampleValues()" class="text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2 py-1 rounded transition">샘플</button>
+          <button onclick="resetBlankValues()" class="text-[11px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold px-2 py-1 rounded transition">초기화</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">1. 호텔 · 예약 기본 정보</div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">호텔명 (○○호텔)</label>
+            <input type="text" data-blank="hotel" placeholder="예: 스테이 강남" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">예약자 (○○○님)</label>
+              <input type="text" data-blank="guest" placeholder="예: 김민수" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">예약채널 (OTA)</label>
+              <input type="text" data-blank="ota" placeholder="예: 야놀자" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">객실호수 (○○○호)</label>
+              <input type="text" data-blank="room" placeholder="예: 301" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">객실타입 (○○객실)</label>
+              <input type="text" data-blank="roomType" placeholder="예: 디럭스" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">이용일 (○월 ○일)</label>
+              <input type="text" data-blank="date" placeholder="예: 12월 7일" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">인원수 (○명)</label>
+              <input type="text" data-blank="pax" placeholder="예: 2" class="blank-input w-full border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">2. 시간 · 요금 · 수량</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">기준시각(○시)</label>
+              <input type="text" data-blank="time" placeholder="예: 12" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">이용시간(○시간)</label>
+              <input type="text" data-blank="duration" placeholder="예: 4" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">거리(○분)</label>
+              <input type="text" data-blank="mins" placeholder="예: 3" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">금액(○원)</label>
+              <input type="text" data-blank="price" placeholder="예: 20,000" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">수수료(○%)</label>
+              <input type="text" data-blank="fee" placeholder="예: 30" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">수량(○장)</label>
+              <input type="text" data-blank="qty" placeholder="예: 2" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">3. 시설 · 비밀번호 · 기타</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">층수(○층)</label>
+              <input type="text" data-blank="floor" placeholder="예: 3" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Wi-Fi([○○○])</label>
+              <input type="text" data-blank="wifi" placeholder="예: HOTEL_5G" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">비번([○○○○])</label>
+              <input type="text" data-blank="pin" placeholder="예: 1234*" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">주차장·인근지점 (○○주차장)</label>
+            <input type="text" data-blank="place" placeholder="예: 역삼공영" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">[연락 목적]</label>
+              <input type="text" data-blank="purpose" placeholder="예: 예약 일정" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">[확인 항목]</label>
+              <input type="text" data-blank="checkItem" placeholder="예: 금일 숙박" class="blank-input w-full border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    멘트가 클립보드에 복사되었습니다.
+  </div>
+
+<script>
+// ============================================================================
+// 1. MASTER DATA (3대 핵심 영역 · 전 15개 항목 · 1차 시스템 → 2차 관제 → 3차 점주 이관)
+// ============================================================================
+const DATA = {
+  domains: [
+    {
+      id: "reservation",
+      num: "01",
+      icon: "📅",
+      title: "1. 예약관리",
+      subtitle: "OTA 예약 적재 · 숙박 운영 문의 · 추가 인원 처리",
+      badge: "3개 핵심 항목",
+      color: "blue",
+      route: "#/domain/reservation",
+      summary: "플렉티 PMS 자동 적재로 정상 예약을 자동화하고, 관제는 누락·불일치 점검 및 예외 요금·추가 인원 확인만 수행합니다. 재고 부족·침구 추가·예외 요금은 점주 APP PUSH로 이관합니다.",
+      primaryTools: ["PMS·CMS 자동 적재", "로비 AI 프런트", "객실 고유 QR"],
+      controlScope: "OTA-PMS 미적재/불일치 점검, 숙박 운영·인원추가 상담(5분 내 콜백), 권한 내 인원변경·결제",
+      ownerEscalation: "재고 부족·오버부킹 객실 조정, 기준 인원 초과·추가 침구, 예외 요금 승인"
+    },
+    {
+      id: "checkinout",
+      num: "02",
+      icon: "🔑",
+      title: "2. 체크인&아웃",
+      subtitle: "예약·외국인 체크인 · 퇴실 콜 · 대실 운영 · 현장 키오스크 지원",
+      badge: "5개 핵심 항목",
+      color: "emerald",
+      route: "#/domain/checkinout",
+      summary: "로비 AI 프런트(다국어 지원)와 IONE 퇴실시각 자동 알림으로 입·퇴실을 표준화하고, 관제는 오류 이벤트 원격 미러링·미퇴실 콜·대실 스케줄 조율만 개입합니다.",
+      primaryTools: ["AI 프런트(키오스크)", "IONE 퇴실 알림", "도움말 QR"],
+      controlScope: "키오스크 오류 원격 미러링·키 재발급, IONE 알림 객실 퇴실·연장 콜, 대실 시간 조율",
+      ownerEscalation: "카드키·용지 고갈, 장비 멈춤, 도어락 기계 불량, 장기 미퇴실 현장 확인, 당일 대실 조기마감"
+    },
+    {
+      id: "callcenter",
+      num: "03",
+      icon: "📞",
+      title: "3. 전화응대",
+      subtitle: "객실 변경 · 청결 · 결제/환불 · 전화예약 · 일반문의 · 비품 · 시설고장",
+      badge: "7개 핵심 항목",
+      color: "violet",
+      route: "#/domain/callcenter",
+      summary: "단순 위치(Wi-Fi/주차/비품함)·리모컨 조작·영수증은 객실 QR에서 전화 없이 자동 종결하고, 미해결 접수('5분 이내 연락') 및 전화 인입 건만 관제가 1차 처리 후 현장 조치를 점주에게 PUSH 이관합니다.",
+      primaryTools: ["객실 고유 QR (사진첨부)", "5분 이내 콜백 SLA", "점주 APP PUSH"],
+      controlScope: "QR 미해결 건 5분 내 콜백, 원격 기본점검, 권한 내 환불·객실재배정, 점주 PUSH 발송·검수",
+      ownerEscalation: "추가 청소·침구교체, 비품 추가·품절 전달, 현장 기기 수리, 규정 외 예외 환불·업그레이드 승인"
+    }
+  ],
+
+  // 4대 1차 표준화 수단 배분표 (기획서 Sheet 2 기반)
+  channelDistribution: [
+    {
+      tool: "① PMS·CMS 자동 적재",
+      sub: "백엔드 예약 표준화",
+      targets: "OTA 예약 관리",
+      mechanism: "채널매니저-PMS 실시간 연동 및 플렉티 PMS 순차 전환(적재 성공률 극대화). 정상 적재 건 관제 수기 등록 폐지",
+      controlTrigger: "OTA-PMS 미적재, 중복 예약, 예약 정보 불일치 알림 발생 시",
+      ownerPush: "객실 재고 부족, 오버부킹으로 인한 현장 객실 변경·대체 배정 필요 시",
+      color: "blue"
+    },
+    {
+      tool: "② AI 프런트 키오스크",
+      sub: "로비 현장 표준화",
+      targets: "예약·외국인 체크인, 현장 입·퇴실, 숙박/대실/추가인원 1차 안내",
+      mechanism: "방문객 예약조회·본인인증·추가인원 과금·키 발급·다국어(영/중/일) 안내를 AI 프런트가 1차 전담",
+      controlTrigger: "예약 미조회, 신분확인 실패, 결제 오류 등 AI 프런트 미해결 이벤트가 IONE 알림 수신 시",
+      ownerPush: "키오스크 카드키·용지 고갈, 장비 장애, 신분 대면 확인, 도어락 불량 시",
+      color: "emerald"
+    },
+    {
+      tool: "③ IONE 관제 알림 연동",
+      sub: "관제 솔루션 표준화",
+      targets: "체크아웃·퇴실 콜, 키오스크·장비 오류 감지",
+      mechanism: "PMS 객실별 체크아웃 예정시간을 IONE과 연동하여 예정시간 도달 시 관제사에게 자동 알림 표출",
+      controlTrigger: "IONE 퇴실 알림 확인 후 PMS 미퇴실 상태인 객실에 관제사가 전화로 퇴실·연장 안내",
+      ownerPush: "관제 전화 연락 불가·미퇴실 장기화 시 현장 확인 및 정비 배정 PUSH",
+      color: "indigo"
+    },
+    {
+      tool: "④ 객실 고유 QR",
+      sub: "투숙 중 셀프 안내·접수",
+      targets: "일반문의, 비품 요청, 시설 고장, 청결, 객실 변경, 결제·환불",
+      mechanism: "Wi-Fi·주차·비품함 위치·리모컨 조작법은 QR 안내 페이지로 즉시 종결 / 미해결 시 '5분 이내 연락' 안내와 함께 유형·사진 접수",
+      controlTrigger: "고객이 '안내로 해결되지 않음' 선택 시 관제가 문의·사진 확인 후 5분 내 객실 콜백",
+      ownerPush: "비품 추가·품절 전달, 현장 수리, 오염 정비, 예외 요금/환불 승인 필요 시 APP PUSH",
+      color: "violet"
+    }
+  ],
+
+  // 점주 이관(APP PUSH) 표준 기준
+  escalationRules: [
+    {
+      type: "즉시 점주 APP PUSH 이관",
+      badge: "현장 물리 조치",
+      desc: "관제 원격으로 해결 불가능한 현장 방문·물리적 작업이 필요한 모든 이슈",
+      examples: "추가 청소·침구 교체, 수건·생수 추가 전달 및 비품함 품절, TV/냉난방 현장 수리, 키오스크 카드키·용지 보충",
+      action: "객실번호 + 증상/품목/수량 + 첨부사진을 점주 APP PUSH 발송 → 고객에게 방문 예정 안내 → 완료 사진 검수 후 종결",
+      color: "amber"
+    },
+    {
+      type: "점주 승인 요청 후 처리",
+      badge: "정책 예외·재고 조정",
+      desc: "표준 요금·규정 외 예외 승인이나 객실 재고·운영 시간 변경이 필요한 이슈",
+      examples: "입실 후 변심 예외 환불·위약금 감면, 무료 업그레이드, 기준 인원 초과·침구 추가, 오버부킹 객실 조정, 당일 대실 조기마감",
+      action: "점주 APP에 사유·요청금액 PUSH → 고객에게 '점주 승인 확인 중' 안내 → 점주 승인 회신 후 관제 실행",
+      color: "blue"
+    },
+    {
+      type: "긴급 유선 호출 + PUSH 동시",
+      badge: "안전 위협·입실 불가",
+      desc: "고객 입실 불가, 안전 사고 위험 등 1분 내 즉각적인 현장 출동이 필요한 긴급 이슈",
+      examples: "객실 도어락 기계 파손·잠김(원격 개방 불가), 객실 내 누수·정전, 화재 경보, 장기 미퇴실 연락 두절·거부",
+      action: "고객 안전 대피(로비 이동) 또는 예비 객실 우선 이동 안내 → 점주 긴급 유선 호출(5분 미응답 시 상위 관리자 보고)",
+      color: "rose"
+    }
+  ],
+
+  // 전 15개 표준 업무 아이템 (3대 영역 분류)
+  items: [
+    // =========================================================================
+    // 1. 예약관리 (3개 항목)
+    // =========================================================================
+    {
+      id: "res-1",
+      domain: "reservation",
+      num: "01",
+      title: "OTA 예약 관리",
+      shortDesc: "플렉티 PMS 자동 적재 기반 예약 관리 및 미적재·중복·불일치 누락 점검",
+      keywords: ["#플렉티PMS자동적재", "#누락점검중심", "#재고부족점주PUSH"],
+      primaryChannel: "PMS·CMS 자동 적재",
+      controlSummary: "정상 적재 건은 관제 수기 등록 폐지 · 미적재/중복/불일치 건만 대조 및 수기 보완",
+      ownerSummary: "객실 재고 부족, 중복 판매(오버부킹), 운영상 객실 변경 필요 시 점주 PUSH 이관",
+      tier1Self: [
+        "관제 운영 호텔의 PMS를 적재 성공률이 높은 플렉티 PMS로 순차 전환 추진 (이후 플리트소프트 PMS 병행 검토)",
+        "OTA 예약 발생 시 채널매니저-PMS 실시간 연동으로 예약 자동 수집·적재 및 객실 현황 반영",
+        "정상 자동 적재 건은 관제사 수기 등록 불필요 (100% 적재 지향 표준화)"
+      ],
+      tier2Control: [
+        "관제 화면에서 OTA 예약 원장과 PMS 적재 내역 대조 (누락·중복·불일치 알림 건만 확인)",
+        "예약 정보 불일치·중복 의심 시 고객에게 확인 전화 발신 후 예외 건 수기 보완 및 적재 여부 재확인"
+      ],
+      tier3Owner: [
+        "객실 재고 부족, 중복 판매, 운영상 객실 변경이 필요한 경우 점주에게 예약번호·객실유형·조치 요청 APP PUSH",
+        "점주 결정 회신 후 PMS 예약정보 반영 및 고객 안내 (단순 적재 성공 건은 PUSH 불필요)"
+      ],
+      exceptionFlow: "적재 누락·연동 장애 시: ① 누락 건 식별 → ② 관제 임시 보완/예약 정리 → ③ PMS사 적재 장애 접수 → ④ 정상화 확인",
+      systems: [
+        { name: "PMS·CMS (플렉티 PMS)", usage: "OTA 예약 자동 수집·적재, 누락 건 수기 보완 및 객실 배정 반영" },
+        { name: "OTA (야놀자·여기어때 등)", usage: "원본 예약 원장(날짜·인원·상품명) 대조 및 불일치 검증" },
+        { name: "점주 APP PUSH", usage: "재고 부족·오버부킹 발생 시 객실 조정 요청 전달" }
+      ],
+      scripts: [
+        { label: "불일치 확인 발신 (오프닝)", text: "“안녕하세요. ○○호텔 관제센터입니다. 고객님께서 예약해 주신 내역을 확인하는 과정에서 확인이 필요하여 연락드렸습니다.”" },
+        { label: "예약 일정·인원 확인", text: "“예약자 성함은 ○○○님, 이용 예정일은 ○월 ○일, ○○객실로 확인되는데 해당 조건으로 예약하신 것이 맞으실까요?”" },
+        { label: "정상 확인 후 반영 안내", text: "“확인 감사합니다. 말씀해 주신 내용으로 예약정보를 정상 처리하겠습니다.”" }
+      ],
+      exceptions: [
+        { title: "OTA-PMS 예약 정보 불일치 시", badge: "원장 대조", text: "“말씀하신 내용과 시스템상 예약 내역이 달라 예약 채널 원장을 다시 확인한 뒤 정확한 객실로 배정해 드리겠습니다.”" },
+        { title: "연동 장애로 인한 오버부킹(재고 부족) 시", badge: "점주 이관", text: "점주 APP에 예약번호·객실유형을 즉시 PUSH하여 대체 객실 또는 타 지점 안내 승인을 받은 뒤 고객에게 안내합니다." }
+      ]
+    },
+    {
+      id: "res-2",
+      domain: "reservation",
+      num: "02",
+      title: "숙박 운영 문의",
+      shortDesc: "객실·이용요금·체크인 등 숙박 운영 문의 (AI 프런트·QR 1차 안내 → 5분 내 콜백)",
+      keywords: ["#AI프런트·QR1차", "#5분이내콜백", "#예외요금점주PUSH"],
+      primaryChannel: "AI 프런트 · 객실 QR",
+      controlSummary: "AI 프런트/QR 안내 후 상담 희망 시 5분 이내 연락 · PMS/운영정보 확인 후 자체 해결",
+      ownerSummary: "예외 요금, 객실 판매 제한, 현장 확인 필요사항 식별 시 점주 APP PUSH 이관",
+      tier1Self: [
+        "로비 방문객: AI 프런트 키오스크가 객실 타입·이용요금·체크인 기준 등 숙박 운영 문의 1차 응대",
+        "객실 고객: 객실 QR 스캔 → 호텔별 운영 안내 페이지(이용시간·연장 방법·주차·시설 등) 제공 → 해결 시 자동 종결"
+      ],
+      tier2Control: [
+        "AI 프런트/QR 안내로 해결 불가하거나 상담 희망 시 접수 화면에서 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 PMS 재고 및 지점별 운영정보 확인 후 고객 또는 해당 객실로 전화해 자체 해결·종결"
+      ],
+      tier3Owner: [
+        "예외 요금 적용, 객실 판매 제한 해제, 현장 확인이 필요한 사항 식별 시 점주 APP에 호텔/객실/요청내용 PUSH",
+        "점주 확인·조치 회신 후 필요 시 관제사가 고객에게 결과 재안내"
+      ],
+      exceptionFlow: "미해결 시: AI 안내 오류·PMS 객실 불일치·민원 발생 → 관제 재확인 또는 점주 이관 → 고객 안내 후 종결",
+      systems: [
+        { name: "AI 프론트 · 객실 QR", usage: "로비·객실별 숙박 요금, 이용시간, 주차·시설 1차 셀프 안내 및 콜백 접수" },
+        { name: "PMS (객실관리)", usage: "날짜별 실시간 잔여 객실, 판매 요금 및 운영 제한 상태 조회" },
+        { name: "KT 인터넷 전화", usage: "접수 후 5분 이내 고객·객실 콜백 상담 진행" }
+      ],
+      scripts: [
+        { label: "1단계 · 조건 확인", text: "“안녕하세요. ○○호텔 관제센터입니다. 이용 원하시는 날짜와 객실 타입, 투숙 인원을 말씀해 주시겠습니까?”" },
+        { label: "2단계 · 요금 및 운영 안내", text: "“확인해 보니 ○월 ○일 기준 ○○객실 이용 가능하며, 요금은 ○원입니다. 체크인은 ○시부터 가능합니다.”" },
+        { label: "3단계 · 접수 안내", text: "“예약 진행을 원하시면 이용하시는 예약 앱(OTA) 또는 로비 AI 프론트 키오스크를 통해 바로 예약하실 수 있습니다.”" }
+      ],
+      exceptions: [
+        { title: "전 객실 마감(만실) 문의 시", badge: "대안 제시", text: "“죄송합니다. 문의하신 날짜는 현재 전 객실 예약이 마감되었습니다. 혹시 다른 날짜나 인근 ○○지점으로 확인해 드릴까요?”" },
+        { title: "예외 요금 · 판매 제한 해제 문의 시", badge: "점주 이관", text: "“해당 조건은 현장 점주님 확인이 필요한 사항입니다. 점주님께 전달하여 확인 후 빠르게 다시 연락드리겠습니다.”" }
+      ]
+    },
+    {
+      id: "res-3",
+      domain: "reservation",
+      num: "03",
+      title: "추가 인원",
+      shortDesc: "객실 기준 인원 초과 및 추가 인원 신청·과금 처리 (권한 내 관제 결제 vs 초과 시 점주 이관)",
+      keywords: ["#AI프런트·QR과금", "#5분이내콜백", "#정원초과·침구점주PUSH"],
+      primaryChannel: "AI 프런트 · 객실 QR",
+      controlSummary: "추가 인원 신청 접수 시 5분 내 객실 전화 → PMS 정원·요금 확인 후 권한 내 결제·인원 변경",
+      ownerSummary: "최대 기준 인원 초과, 추가 침구 제공, 요금 예외 승인 필요 시 점주 APP PUSH 이관",
+      tier1Self: [
+        "로비 방문객: AI 프런트가 객실별 기준 인원, 추가 가능 조건 및 추가 요금을 1차 안내·과금",
+        "객실 투숙객: 객실 QR 스캔 → 인원추가요금 규정 조회 → 추가 인원 신청 접수(객실번호 자동 연결)"
+      ],
+      tier2Control: [
+        "고객이 추가 인원 신청/상담 요청 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내 후 관제 인입",
+        "관제사가 PMS 예약·객실 최대 정원·추가 요금 확인 후 해당 객실로 전화해 가능 여부 안내 및 권한 내 결제·인원 변경 처리"
+      ],
+      tier3Owner: [
+        "객실 최대 기준 인원 초과, 추가 침구(이불·베개) 요청, 요금 예외 승인이 필요한 경우 점주 APP PUSH(객실·추가인원·요청사항)",
+        "점주 승인 또는 현장 침구 대응 후 관제사가 필요 시 고객에게 재연락"
+      ],
+      exceptionFlow: "미해결 시: 수용 인원 초과·요금 분쟁 발생 → 상위 객실 변경 제안 또는 관제 담당 연계 → 고객 재안내·종결",
+      systems: [
+        { name: "AI 프론트 · 객실 QR", usage: "객실별 기준 인원 규정 안내 및 객실번호 자동 매핑 추가 인원 신청" },
+        { name: "PMS · PG 결제", usage: "객실 최대 정원 조회, 인원 변경 반영 및 추가 요금(○원) 원격 결제" },
+        { name: "Hikvision VMS", usage: "출입 인원 차이 의심 시 참고 확인(※ CCTV 영상만으로 단정·추궁 절대 금지)" }
+      ],
+      scripts: [
+        { label: "1단계 · 추가 인원 요청 확인", text: "“안녕하세요. ○○호텔 관제센터입니다. ○○○호 추가 인원 요청 확인차 연락드렸습니다. 현재 총 몇 분이 이용 예정이실까요?”" },
+        { label: "2단계 · 추가 요금 안내 및 동의", text: "“확인 감사합니다. 해당 객실은 기준 인원 초과 시 1인당 ○원의 추가 요금이 발생합니다. 인원 변경 후 결제 진행해 드릴까요?”" },
+        { label: "3단계 · 처리 완료 안내", text: "“결제 및 인원 변경 등록이 완료되었습니다. 편안한 투숙 되시기 바랍니다.”" }
+      ],
+      exceptions: [
+        { title: "객실 최대 수용 인원 초과 시", badge: "객실 변경/점주", text: "“죄송합니다. 현재 이용 중이신 객실은 안전 및 운영 규정상 최대 ○명까지만 투숙 가능합니다. 상위 객실 변경 또는 현장 점주님 확인이 필요합니다.”" },
+        { title: "추가 침구류 요청 시", badge: "점주 PUSH", text: "“인원 추가 등록은 완료되었으며, 추가 침구류 제공 가능 여부와 전달은 현장 점주님께 바로 요청드려 안내해 드리겠습니다.”" }
+      ]
+    },
+
+    // =========================================================================
+    // 2. 체크인&아웃 (5개 항목)
+    // =========================================================================
+    {
+      id: "cio-1",
+      domain: "checkinout",
+      num: "01",
+      title: "예약 체크인",
+      shortDesc: "로비 AI 프론트 셀프 체크인 전담 및 오류 이벤트(IONE 알림) 시 관제 원격 입실 지원",
+      keywords: ["#AI프런트필수", "#IONE오류알림", "#원격미러링·키발급"],
+      primaryChannel: "AI 프런트 (키오스크)",
+      controlSummary: "정상 체크인은 관제 개입 0 · 예약 조회 실패/오류 IONE 알림 시 원격 미러링·키 재발급",
+      ownerSummary: "객실 사용 불가, 물리적 키 발급기 장애, 현장 대면 확인 필요 시 점주 APP PUSH 이관",
+      tier1Self: [
+        "방문객이 로비 AI 프론트 키오스크에서 [체크인] 시작 → 예약자/예약번호 확인 및 PMS 예약 자동 조회",
+        "본인확인(신분증 인증)·객실 배정·필요 시 현장 결제 후 객실 키(비밀번호) 발급 및 입실 안내",
+        "정상 완료 시 관제 개입 없음 (로비 체크인 전화 원천 차단)"
+      ],
+      tier2Control: [
+        "예약 조회 실패 또는 AI 프론트가 해결하지 못한 오류가 IONE 관제 알림으로 수신될 때만 관제 개입",
+        "관제사가 PMS/키오스크 상태 확인 후 원격 미러링·예약 재조회·키 발급 재처리 및 키오스크/전화 응대"
+      ],
+      tier3Owner: [
+        "배정 객실 사용 불가, 키오스크 물리적 키 발급 장애, 신분 대면 확인이 필요한 경우 점주 APP에 오류/객실 정보 PUSH",
+        "점주 객실·키 조치 후 관제사가 고객 최종 입실 상태 확인"
+      ],
+      exceptionFlow: "미해결 시: 예약 누락은 OTA/PMS 대조 후 수기 입실 처리 · 장비 장애는 점주와 대체 입실 방안 협의·종결",
+      systems: [
+        { name: "AI 프론트 (키오스크)", usage: "방문객 셀프 예약조회, 신분증 인증, 객실 배정 및 출입 비밀번호 발급" },
+        { name: "IONE 관제 알림", usage: "체크인 실패·미조회 오류 발생 시 관제 화면 즉시 알림 수신" },
+        { name: "PMS (객실관리)", usage: "OTA 예약번호 대조, 수기 입실 처리 및 객실 상태 확인" }
+      ],
+      scripts: [
+        { label: "1단계 · 오류 접수 및 예약 조회", text: "“안녕하세요. ○○호텔 관제센터입니다. 체크인 진행에 불편을 드려 죄송합니다. 예약자 성함과 예약하신 사이트(야놀자·여기어때 등)를 말씀해 주시겠습니까?”" },
+        { label: "2단계 · 원격 조작 및 확인", text: "“○○○님 예약 정상 확인되었습니다. 관제실에서 키오스크 화면을 원격으로 처리해 드렸으니 화면 안내를 확인해 주세요.”" },
+        { label: "3단계 · 비밀번호 발급 완료", text: "“배정되신 객실은 ○○○호이며, 출입 비밀번호는 [○○○○]입니다. 바로 입실하시면 됩니다.”" }
+      ],
+      exceptions: [
+        { title: "OTA 예약번호 불일치(미적재) 시", badge: "원장 대조", text: "“성함으로 바로 조회되지 않아 예약하신 앱 내 예약번호 뒤 4자리를 말씀해 주시면 확인 후 즉시 수기 입실 도와드리겠습니다.”" },
+        { title: "신분증 미지참 · 미성년자 혼숙 문의 시", badge: "입실 불가", text: "“관련 법령에 따라 투숙객 전원 신분증 확인이 필수이며, 신분증 미지참 또는 미성년자 혼숙 시 입실 및 환불이 불가합니다.”" }
+      ]
+    },
+    {
+      id: "cio-2",
+      domain: "checkinout",
+      num: "02",
+      title: "외국인 체크인",
+      shortDesc: "AI 프론트 다국어(영·중·일) 셀프 체크인 및 인증·예약 오류 시 관제 번역·원격 지원",
+      keywords: ["#AI프런트다국어", "#여권·예약오류개입", "#대면확인점주PUSH"],
+      primaryChannel: "AI 프런트 (다국어 모드)",
+      controlSummary: "AI 프런트 다국어 1차 전담 · 예약 미조회/인증 실패 시 번역 도구·다국어 안내문·원격 지원",
+      ownerSummary: "여권·신분 추가 현장 확인, 객실 이동 안내, 실물 키 전달 필요 시 점주 APP PUSH 이관",
+      tier1Self: [
+        "방문객이 AI 프론트 첫 화면에서 언어 선택(영어·중국어·일본어 등 지원 언어)",
+        "다국어 화면 안내에 따라 예약조회·인증·결제 진행 후 객실 배정, 키 발급 및 엘리베이터/층수 이동 경로 안내",
+        "정상 완료 시 관제 개입 없음"
+      ],
+      tier2Control: [
+        "예약 미조회, 신분확인 실패, AI 프론트 미해결로 IONE 관제 알림 발생 시에만 관제 개입",
+        "관제사가 예약·장애 상태 확인 후 번역 도구(구글 번역기 등)·다국어 표준 안내문 및 원격 화면 연결로 체크인 재시도 지원"
+      ],
+      tier3Owner: [
+        "여권/신분 대면 확인이 추가로 필요하거나 객실 이동 동선 안내·실물 키 전달이 필요한 경우 점주 APP PUSH",
+        "점주 현장 대응 완료 후 관제사가 입실 완료 여부 최종 확인"
+      ],
+      exceptionFlow: "미해결 시: 신분 확인 불가·언어 장벽으로 원격 진행 불가 → 점주 또는 현장 관리자 이관 → 입실 확인 후 종결",
+      systems: [
+        { name: "AI 프론트 (다국어 UI)", usage: "영어·중국어·일본어 등 다국어 체크인·결제·키 발급 1차 안내" },
+        { name: "번역 도구 · 다국어 템플릿", usage: "관제 원격 통화 시 영문/중문/일문 예약번호·비번 안내 지원" },
+        { name: "PMS · IONE", usage: "영문 성명(First/Last Name) 순서 대조 및 오류 알림 수신" }
+      ],
+      scripts: [
+        { label: "1단계 · 영문 기본 응대 (예약 확인)", text: "“Hello, this is Hotel Control Center. May I have your full name and booking platform (Agoda, Booking.com, etc.)?”" },
+        { label: "2단계 · 원격 처리 및 호수·비번 안내", text: "“Thank you. Your reservation is confirmed. Your room number is ○○○호, and the door password is [○○○○].”" },
+        { label: "3단계 · 층수 및 이동 안내", text: "“Please take the elevator to floor ○층. If you need any help, please call us anytime.”" }
+      ],
+      exceptions: [
+        { title: "영문 이름 순서(성/이름 반전)로 미조회 시", badge: "PMS 검색", text: "PMS에서 여권 성(Last Name)과 이름(First Name)을 교차 검색하거나 OTA 예약번호 숫자로 조회하여 원격 체크인을 완료합니다." },
+        { title: "여권 인식 오류 · 대면 신분 확인 필요 시", badge: "점주 이관", text: "원격 인증이 불가능한 경우 점주 APP에 '외국인 여권 현장 확인 요청'을 PUSH하여 현장 관리자가 대면 확인 후 입실시킵니다." }
+      ]
+    },
+    {
+      id: "cio-3",
+      domain: "checkinout",
+      num: "03",
+      title: "체크아웃·퇴실 콜",
+      shortDesc: "IONE 퇴실시각 자동 알림 기반 미퇴실 객실 전화 안내 및 유료 연장 처리",
+      keywords: ["#IONE퇴실자동알림", "#미퇴실객실콜", "#연락두절점주PUSH"],
+      primaryChannel: "IONE 관제 알림 연동",
+      controlSummary: "IONE 퇴실 알림 수신 시 PMS 조회 → 미퇴실 객실 전화로 퇴실 안내 또는 추가 요금 연장 반영",
+      ownerSummary: "관제 전화 연락 불가 또는 미퇴실 장기화 시 현장 확인 및 정비 배정 점주 APP PUSH 이관",
+      tier1Self: [
+        "PMS에 등록된 객실별 체크아웃 예정시간을 IONE 관제 솔루션과 실시간 연동",
+        "해당 객실의 퇴실 예정시간 도달 시 IONE이 관제사 화면에 객실번호·예정시간 자동 알림 표출 (수기 시간 체크 폐지)"
+      ],
+      tier2Control: [
+        "관제사가 IONE 퇴실 알림 확인 후 PMS 퇴실/연장 여부 조회",
+        "미퇴실·확인 필요 시 해당 객실로 전화해 퇴실 안내 진행 / 고객 연장 요청 시 다음 예약 확인 후 추가 요금 결제 및 PMS 반영"
+      ],
+      tier3Owner: [
+        "객실·휴대폰 전화 연락 불가 또는 미퇴실이 장기화되어 현장 확인이 필요한 경우 점주 APP PUSH(객실·체크아웃 시간·연락 결과)",
+        "점주 현장 객실 확인 및 청소 정비 배정 후 관제사가 처리 상태 확인"
+      ],
+      exceptionFlow: "미해결 시: 퇴실 거부·연장 결제 오류·연락 두절 지속 → 점주 현장 출동 및 규정 안내 → 퇴실 확인 후 종결",
+      systems: [
+        { name: "IONE 퇴실 알림 모듈", usage: "객실별 체크아웃 예정시간 도달 시 관제사에게 자동 알림 표출" },
+        { name: "PMS · PG 결제", usage: "퇴실 상태 확인, 다음 예약 유무 조회 및 시간당 연장 요금 결제·반영" },
+        { name: "KT 인터넷 전화", usage: "미퇴실 객실 내선 또는 예약자 휴대폰 퇴실 확인 발신" }
+      ],
+      scripts: [
+        { label: "1단계 · 퇴실 시간 경과 안내 발신", text: "“안녕하세요. ○○호텔 관제센터입니다. 이용 중이신 ○○○호의 표준 퇴실 시간(○시)이 경과하여 확인차 연락드렸습니다.”" },
+        { label: "2단계 · 퇴실 여부 및 연장 의사 확인", text: "“현재 퇴실을 준비 중이신지, 아니면 이용 시간 연장이 필요하신지 확인 부탁드립니다.”" },
+        { label: "3단계 · 유료 연장 안내", text: "“다음 예약 확인 결과 연장 가능하며, 시간당 ○원의 추가 요금이 발생합니다. 연장 처리해 드릴까요?”" }
+      ],
+      exceptions: [
+        { title: "이미 퇴실했으나 키오스크 체크아웃 미누름 시", badge: "전산 퇴실", text: "“확인 감사합니다. 관제실에서 시스템상 퇴실 처리 진행하겠습니다. 이용해 주셔서 감사합니다.” → 즉시 PMS 퇴실 반영" },
+        { title: "객실 전화 및 휴대폰 모두 연락 두절 시", badge: "점주 PUSH", text: "점주 APP에 객실번호·예정시간·연락 부재 결과를 즉시 PUSH하여 현장 객실 확인 및 정비 배정을 요청합니다." }
+      ]
+    },
+    {
+      id: "cio-4",
+      domain: "checkinout",
+      num: "04",
+      title: "대실 운영 문의",
+      shortDesc: "AI 프런트·QR 대실 실시간 조회·판매 및 마감 시간 조율·숙박 전환 관제",
+      keywords: ["#AI프런트·QR대실", "#마감시간조율", "#조기마감점주설정"],
+      primaryChannel: "AI 프런트 · 객실 QR",
+      controlSummary: "AI 프런트/QR 미해결 또는 시간 조율 요청 시 5분 내 콜백 · PMS 청소·예약 스케줄 확인 후 안내",
+      ownerSummary: "현장 청소 인력·객실 회전율에 따른 당일 대실 조기 마감·운영시간 변경은 점주 APP 설정/PUSH",
+      tier1Self: [
+        "로비 방문객: AI 프런트가 대실 가능 객실·기본 이용시간(○시간)·마감시간 실시간 조회 및 판매",
+        "객실 고객: 객실 QR 스캔 → 대실 마감시간·숙박 전환 기준 안내 및 연장/전환 셀프 결제"
+      ],
+      tier2Control: [
+        "AI 프런트/QR 미해결 또는 입실·마감 시간 조율 요청 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 PMS 청소 상태 및 다음 숙박 예약 스케줄 확인 후 고객·객실에 전화해 가능 여부 안내 및 접수"
+      ],
+      tier3Owner: [
+        "현장 청소 인력 부족·객실 회전율에 따른 당일 대실 조기 마감 또는 운영시간 변경 필요 시 점주 APP에서 직접 판매 상태 변경 또는 관제 요청 PUSH",
+        "점주 결정 반영 후 AI 프런트 키오스크·OTA 재고 즉시 동기화"
+      ],
+      exceptionFlow: "미해결 시: 대실 마감 오류·숙박 전환 결제 충돌 발생 → 관제 수동 스케줄 조정 또는 점주 협의 → 고객 안내 후 종결",
+      systems: [
+        { name: "AI 프론트 · 객실 QR", usage: "당일 대실 가용 재고, 이용시간, 마감시각 실시간 노출 및 숙박 전환 접수" },
+        { name: "PMS (객실관리)", usage: "객실별 청소 완료(Clean) 상태 및 이후 숙박 예약 배정 시간 확인" },
+        { name: "점주 APP", usage: "현장 회전율에 따른 당일 대실 판매 On/Off 및 조기 마감 설정" }
+      ],
+      scripts: [
+        { label: "1단계 · 대실 현황 조회", text: "“안녕하세요. ○○호텔 관제센터입니다. 잠시만 기다려 주시면 현재 이용 가능한 대실 객실과 이용 시간을 확인해 드리겠습니다.”" },
+        { label: "2단계 · 이용 시간·마감 안내", text: "“현재 대실 입실 가능하며, 기본 이용 시간은 ○시간, 요금은 ○원입니다. 최대 이용 마감 시간은 ○시까지입니다.”" },
+        { label: "3단계 · 숙박 전환 안내", text: "“대실 이용 중 숙박으로 전환하실 경우 다음 예약이 없으면 차액 ○원 결제 후 계속 이용 가능하십니다.”" }
+      ],
+      exceptions: [
+        { title: "대실 운영 마감 시간 임박·종료 시", badge: "운영 종료", text: "“현재 시각 기준 대실 운영 마감 시간(○시)이 임박(마감)하여 대실 이용이 어렵습니다. ○시 이후에는 숙박으로만 이용 가능하신 점 양해 부탁드립니다.”" },
+        { title: "청소 지연으로 대실 가용 객실 부족 시", badge: "점주 확인", text: "점주 APP PUSH로 정비 완료 가능 시각을 확인하거나 당일 대실 조기 마감 처리를 요청합니다." }
+      ]
+    },
+    {
+      id: "cio-5",
+      domain: "checkinout",
+      num: "05",
+      title: "현장 체크인·체크아웃 지원",
+      shortDesc: "키오스크 화면·도움말 QR 가이드 및 조작 미숙·결제 오류 시 원격 미러링 대리 조작",
+      keywords: ["#도움말QR가이드", "#원격미러링조작", "#장비·도어락불량점주PUSH"],
+      primaryChannel: "AI 프런트 · 도움말 QR",
+      controlSummary: "키오스크 호출/IONE 알림 수신 시 원격 미러링 연결 · 화면 대리 조작, 재결제, 키 재발급",
+      ownerSummary: "키오스크 용지·카드키 고갈, 장비 멈춤, 도어락 기계적 불량 시 점주 현장 방문 PUSH 이관",
+      tier1Self: [
+        "AI 프론트 키오스크 화면 내 단계별 음성·시각 가이드 기본 제공",
+        "키오스크 상단 도움말 QR 스캔 → 초보자용 그림 가이드 및 출입코드(비밀번호) 문자 재발송 제공",
+        "정상 입·퇴실 완료 시 관제 개입 없음"
+      ],
+      tier2Control: [
+        "조작 미숙·결제 오류 시 고객이 키오스크 호출 버튼을 누르거나 IONE 장애 알림이 수신되면 관제 개입",
+        "관제사가 키오스크 원격 미러링 연결 및 음성 통화로 화면 대리 조작, 결제 취소·재결제, 키 재발급 즉시 처리"
+      ],
+      tier3Owner: [
+        "키오스크 용지·카드키 고갈, 장비 프리징(멈춤), 객실 도어락 기계적 불량 발생 시 점주 APP에 기기/객실 오류 내용 PUSH",
+        "점주 현장 방문하여 카드키 보충·재부팅·마스터키 개방 후 관제사가 고객 입·퇴실 완료 확인"
+      ],
+      exceptionFlow: "미해결 시: 도어락 파손·장비 복구 불가 → 점주와 협의하여 대체 객실 이동 또는 실물 마스터키 지급 → 고객 확인 후 종결",
+      systems: [
+        { name: "AI 프론트 원격 미러링", usage: "로비 키오스크 화면 실시간 공유 및 관제사 원격 대리 터치 조작" },
+        { name: "도움말 QR · IONE", usage: "초보자 그림 가이드·출입코드 재발송 및 장비 장애 이벤트 수신" },
+        { name: "점주 APP PUSH", usage: "카드키·용지 보충, 장비 재부팅, 도어락 현장 개방 요청" }
+      ],
+      scripts: [
+        { label: "1단계 · 원격 미러링 연결 안내", text: "“안녕하세요. ○○호텔 관제센터입니다. 키오스크 이용이 어려우셨죠? 지금 관제실에서 화면을 함께 보면서 대신 조작해 드리겠습니다.”" },
+        { label: "2단계 · 대리 조작 및 결제/키 처리", text: "“예약자 성함과 연락처만 말씀해 주시면 화면에서 체크인 및 비밀번호 발급을 바로 완료해 드리겠습니다.”" },
+        { label: "3단계 · 입·퇴실 완료 확인", text: "“처리 완료되었습니다. 발급된 ○○○호 비밀번호 [○○○○]로 입실(또는 퇴실 완료)해 주시면 됩니다.”" }
+      ],
+      exceptions: [
+        { title: "키오스크 카드키 배출기 걸림 · 용지 고갈 시", badge: "비밀번호/점주", text: "비밀번호 도어락 병행 객실은 즉시 출입 비밀번호를 발급해 입실시키고, 점주 APP에 카드키·용지 보충을 PUSH합니다." },
+        { title: "객실 도어락 기계 불량(입실 불가) 시", badge: "긴급 점주호출", text: "“고객님, 많이 당황스러우셨겠습니다. 원격 개방이 되지 않아 즉시 현장 담당자를 긴급 호출했으며, 필요 시 예비 객실로 바로 이동 도와드리겠습니다.”" }
+      ]
+    },
+
+    // =========================================================================
+    // 3. 전화응대 (7개 항목)
+    // =========================================================================
+    {
+      id: "call-1",
+      domain: "callcenter",
+      num: "01",
+      title: "객실 크기 및 변경 문의",
+      shortDesc: "QR 객실 정보·차액 안내 후 변경 요청 시 PMS 공실·청소 상태 확인 및 재배정·키 재발급",
+      keywords: ["#QR객실정보안내", "#공실·차액관제재배정", "#Dirty·무료승급점주PUSH"],
+      primaryChannel: "객실 고유 QR · AI 프런트",
+      controlSummary: "변경 신청/전화 인입 시 5분 내 콜백 · PMS 청소완료 공실 및 차액 확인 후 재배정·키 재발급",
+      ownerSummary: "변경 희망 객실 청소 미확인(Dirty) 또는 무료 업그레이드·예외 승인 필요 시 점주 APP PUSH 이관",
+      tier1Self: [
+        "객실 QR 스캔 → [객실 타입·평형·변경 안내] 메뉴 선택",
+        "현재 배정 객실 정보 및 변경 가능한 상위 객실 유형·추가 요금 기준 안내 → 단순 정보 확인이면 전화 없이 자동 종결"
+      ],
+      tier2Control: [
+        "고객이 QR '객실 변경 신청' 또는 전화 인입 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 PMS 공실·청소 완료(Clean) 여부 및 등급 차액 확인 후 객실에 전화해 변경 가능 여부·추가 요금 안내 및 재배정·키 재발급"
+      ],
+      tier3Owner: [
+        "변경 희망 객실의 청소 상태 미확인(Dirty)이거나 무료 업그레이드·예외 승인이 필요한 경우 점주 APP에 객실번호·변경 사유 PUSH",
+        "점주 현장 객실 확인 또는 예외 승인 회신 후 관제 신규 키 발급 및 고객 안내"
+      ],
+      exceptionFlow: "미해결 시: 만실로 변경 불가·차액 결제 분쟁 발생 → 관제 대안 안내 또는 점주 협의 → 고객 안내 후 종결",
+      systems: [
+        { name: "객실 고유 QR", usage: "객실 평형·타입 정보 및 업그레이드 추가 요금표 1차 셀프 안내" },
+        { name: "PMS · PG 결제", usage: "청소 완료(Clean) 가용 객실 조회, 차액(○원) 결제 및 전산 객실 이동" },
+        { name: "점주 APP PUSH", usage: "Dirty 객실 정비 확인 및 시설 불만 외 예외 무료 업그레이드 승인" }
+      ],
+      scripts: [
+        { label: "1단계 · 변경 사유·희망 타입 확인", text: "“안녕하세요. ○○호텔 관제센터입니다. 객실 변경 문의 확인차 연락드렸습니다. 희망하시는 객실 타입이나 변경 사유를 말씀해 주시겠습니까?”" },
+        { label: "2단계 · 가용 객실·차액 안내", text: "“현재 ○○○호(○○객실)로 변경 가능하며, 객실 등급 차이에 따른 추가 요금 ○원이 발생합니다. 변경 진행해 드릴까요?”" },
+        { label: "3단계 · 재배정 및 새 비밀번호 안내", text: "“전산상 객실 변경 완료되었습니다. 새로 배정된 ○○○호 출입 비밀번호는 [○○○○]입니다.”" }
+      ],
+      exceptions: [
+        { title: "호텔 측 시설 하자 · 청소 불량으로 인한 변경 시", badge: "무상 이동", text: "“이용에 불편을 드려 대단히 죄송합니다. 확인 후 동일한 등급 이상의 정상 객실로 추가 비용 없이 즉시 이동 도와드리겠습니다.”" },
+        { title: "전 객실 만실로 이동 불가 시", badge: "만실 대응", text: "“죄송합니다. 현재 전 객실이 만실이라 객실 이동이 어렵습니다. 대신 현장 점주님이 즉시 방문하여 불편 사항을 조치해 드리겠습니다.”" }
+      ]
+    },
+    {
+      id: "call-2",
+      domain: "callcenter",
+      num: "02",
+      title: "객실 청결 문의",
+      shortDesc: "QR 사진 첨부 티켓 접수 → 심한 오염 시 관제 우선 사과·객실 교체 제안 및 점주 현장 정비 PUSH",
+      keywords: ["#QR사진첨부접수", "#심각오염객실교체", "#점주현장정비PUSH"],
+      primaryChannel: "객실 고유 QR (사진 첨부)",
+      controlSummary: "첨부 사진·오염 정도 확인 → 입실 불가급 오염은 선전화 사과·객실 교체 제안 + 점주 PUSH 모니터링",
+      ownerSummary: "추가 청소, 침구 교체, 오염·악취 제거 등 실제 현장 정비는 점주 APP PUSH(객실·증상·사진) 이관",
+      tier1Self: [
+        "객실 QR 스캔 → [객실 청결/정비] 메뉴 선택",
+        "세부 항목(침구 교체·추가 청소·오염/악취) 선택 및 현장 사진 첨부 → 시스템 자동 티켓 생성 및 긴급도 분류"
+      ],
+      tier2Control: [
+        "QR 청결/사진 접수 확인 및 '5분 이내 연락드리겠습니다' 안내 후 관제사가 첨부 사진·오염 정도 판별",
+        "심한 오염·악취 등 입실 불가 건은 객실에 먼저 전화해 즉시 사과 및 잔여 객실 교체 제안 + 점주 PUSH 후 완료 여부 모니터링"
+      ],
+      tier3Owner: [
+        "추가 청소, 침구 교체, 오염·악취 제거 등 실제 현장 조치가 필요한 경우 점주 APP에 객실·증상·첨부사진 PUSH",
+        "관제가 객실에 전화해 점주/청소팀 방문 예정 안내 → 점주 현장 정비 및 완료 사진 등록 → 관제 최종 확인 종결"
+      ],
+      exceptionFlow: "미해결 시: 심야 시간 청소 인력 부재·클레임 격화 → 관제 잔여 객실 무료 재배정 선조치 → 기존 객실 판매 중지(OOO) 후 종결",
+      systems: [
+        { name: "객실 고유 QR", usage: "침구·청소·악취 유형 선택 및 오염 부위 현장 사진 첨부 접수" },
+        { name: "점주 APP PUSH", usage: "객실번호·증상·첨부사진 실시간 전달 및 정비 완료 사진 회신" },
+        { name: "PMS (객실관리)", usage: "심야 청소 불가 시 예비 객실 무료 재배정 및 기존 객실 판매 중지(OOO)" }
+      ],
+      scripts: [
+        { label: "1단계 · 즉시 사과 및 상태 확인", text: "“객실 청결 상태로 이용에 큰 불편을 드려 대단히 죄송합니다. 접수해 주신 ○○○호 오염 내용을 확인했습니다.”" },
+        { label: "2단계 · 점주 현장 정비 방문 안내", text: "“현장 담당자에게 사진과 내용을 즉시 전달하여 신속히 재청소 및 침구 교체를 진행하도록 하겠습니다. 잠시 후 담당자가 방문 예정입니다.”" },
+        { label: "3단계 · 정비 완료 확인", text: "“담당자 확인 결과 정비 완료되었습니다. 이용에 불편함은 없으신지 확인 부탁드립니다.”" }
+      ],
+      exceptions: [
+        { title: "심야 시간대 청소 인력 부재 시", badge: "무상 객실이동", text: "“현재 심야 시간이라 즉시 전체 청소가 어려운 점 양해 부탁드립니다. 추가 비용 없이 깨끗한 예비 객실로 바로 이동 도와드리겠습니다.”" },
+        { title: "전화 인입으로 사진 미첨부 청결 불만 시", badge: "QR/문자 확보", text: "“정확하고 빠른 현장 조치를 위해 객실 내 QR 또는 문자로 해당 부위 사진을 남겨주시면 즉시 담당자에게 전달하겠습니다.”" }
+      ]
+    },
+    {
+      id: "call-3",
+      domain: "callcenter",
+      num: "03",
+      title: "결제·환불",
+      shortDesc: "QR 영수증·규정 1차 종결 / 이중결제·오류는 관제 처리 / 규정 외 예외 환불은 점주 승인 PUSH",
+      keywords: ["#QR영수증·규정종결", "#이중결제관제환불", "#예외환불점주승인"],
+      primaryChannel: "객실 고유 QR · PG 연동",
+      controlSummary: "5분 내 콜백 · PG 로그·입실 이력 대조 후 이중결제·입실 전 시스템 오류 등 권한 내 취소·환불 처리",
+      ownerSummary: "입실 후 변심, 위약금 감면, 보상금 지급 등 규정 외 예외 환불은 점주 APP 승인 PUSH 이관",
+      tier1Self: [
+        "객실 QR 스캔 → [결제 내역·영수증·취소 규정] 메뉴 선택",
+        "예약번호 인증 후 매출전표(영수증) 즉시 발급 및 호텔별 취소·환불 기준 안내 → 단순 영수증·규정 확인이면 자동 종결"
+      ],
+      tier2Control: [
+        "고객이 '결제/환불 상담' 접수 또는 전화 인입 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 PG 결제 로그 및 키오스크 입실 이력 대조 후 이중 결제·입실 전 시스템 오류 등 권한 범위 내 취소·환불(체크솔루션 포함) 처리 및 안내"
+      ],
+      tier3Owner: [
+        "입실 후 변심, 당일 취소 위약금 감면, 보상금 지급 등 규정 외 예외 환불 필요 시 점주 APP에 예약내역·환불사유·요청금액 PUSH",
+        "관제가 고객 전화로 '점주 승인 확인 중' 안내 → 점주 승인 회신 후 관제 환불 실행 및 고객 안내"
+      ],
+      exceptionFlow: "미해결 시: OTA 직접 결제 건(플랫폼 환불 규정 적용) → 관제가 해당 OTA 고객센터 접수 절차 안내 → 기록 후 종결",
+      systems: [
+        { name: "객실 QR · 매출전표", usage: "예약번호 인증 기반 영수증 자가 발급 및 취소 수수료 규정 안내" },
+        { name: "PG 결제 · 체크솔루션", usage: "카드 승인·취소·이중결제 검증 및 계좌 선환불 처리·기록" },
+        { name: "점주 APP PUSH", usage: "규정 외 예외 환불·위약금 면제 요청 및 승인 회신 수신" }
+      ],
+      scripts: [
+        { label: "1단계 · 결제 수단·내역 확인", text: "“안녕하세요. ○○호텔 관제센터입니다. 결제 및 환불 문의 확인차 연락드렸습니다. 예약자 성함과 결제하신 경로(예약 앱 또는 현장 키오스크)를 말씀해 주시겠습니까?”" },
+        { label: "2단계 · 권한 내 취소·환불 안내", text: "“PG 결제 내역 확인 결과 이중 결제(또는 규정 내 전액 환불 대상)로 확인되어 즉시 취소 처리해 드렸습니다. 카드사 영업일 기준 2~3일 내 승인 취소됩니다.”" },
+        { label: "3단계 · 예외 환불 점주 승인 대기 안내", text: "“요청하신 내용은 규정상 관제실 임의 환불이 어려워 현장 점주님께 사유를 전달했습니다. 승인 여부 확인 후 바로 연락드리겠습니다.”" }
+      ],
+      exceptions: [
+        { title: "OTA(야놀자·여기어때 등) 직접 결제 건 취소 요청 시", badge: "OTA 접수", text: "“예약하신 채널(야놀자 등)을 통해 직접 결제하신 건은 플랫폼 환불 규정이 적용되므로, 해당 앱 고객센터에서 취소 요청을 해주셔야 처리가 진행됩니다.”" },
+        { title: "현장 키오스크 이중 결제 확인 시", badge: "즉시 취소", text: "PG 승인 로그에서 중복 승인 건을 즉시 취소 처리하고, 취소 영수증 문자를 발송한 뒤 처리 이력을 기록합니다." }
+      ]
+    },
+    {
+      id: "call-4",
+      domain: "callcenter",
+      num: "04",
+      title: "전화 예약 문의",
+      shortDesc: "QR 기본 요금 안내 → 상담 신청·전화 인입 시 PMS 조회 후 관제 전화 예약 등록 / 특별요금 점주 이관",
+      keywords: ["#QR요금·방법안내", "#관제PMS예약등록", "#장기·단체점주PUSH"],
+      primaryChannel: "방문객 QR · KT 대표전화",
+      controlSummary: "예약 상담 신청(5분 내 콜백) 또는 전화 인입 시 PMS 객실 조회 후 고객 전화 및 예약 접수·PMS 등록",
+      ownerSummary: "특별 요금, 장기 숙박, 단체 예약 등 별도 조건 협의가 필요한 건은 점주 APP PUSH 이관",
+      tier1Self: [
+        "방문객이 안내 QR 스캔 → 호텔별 객실 종류·기준 요금·예약 방법·전화 연결 메뉴 표시",
+        "기본 객실 정보 및 예약 경로 확인만이면 전화 없이 자동 종결"
+      ],
+      tier2Control: [
+        "예약 상담 신청(QR은 '접수되었습니다. 5분 이내 연락드리겠습니다') 또는 전화 인입 시 관제사가 PMS 실시간 객실·요금 조회",
+        "예약 가능 여부 판단 후 방문객에게 전화하여 예약 조건 확정 및 PMS 수기 예약 등록"
+      ],
+      tier3Owner: [
+        "특별 요금 할인, 장기 숙박, 단체 예약 등 별도 조건 협의가 필요한 건은 문의 내용을 점주 APP PUSH",
+        "관제가 고객에게 '점주 확인 중' 안내 → 점주 조건 회신 후 관제가 고객 전화 및 예약 정리"
+      ],
+      exceptionFlow: "미해결 시: 만실·결제 미완료·예약 조건 불일치 → 관제 대체 일정/객실 안내 또는 점주 협의 → 기존 체크솔루션 처리 기준에 따라 처리·기록",
+      systems: [
+        { name: "방문객 QR · KT 전화", usage: "객실 타입·기준 요금 1차 안내 및 전화 예약 상담 인입" },
+        { name: "PMS (객실관리)", usage: "실시간 가용 재고 조회 및 전화 예약 건 수기 등록·객실 배정" },
+        { name: "체크솔루션 · 점주 APP", usage: "무통장·계좌 결제 확인 처리 기준 기록 및 장기·단체 조건 협의" }
+      ],
+      scripts: [
+        { label: "1단계 · 희망 조건 확인", text: "“안녕하세요. ○○호텔 관제센터입니다. 전화 예약 문의 주셔서 감사합니다. 투숙 원하시는 날짜와 객실 타입, 인원을 말씀해 주시겠습니까?”" },
+        { label: "2단계 · 가용 여부 및 요금 안내", text: "“○월 ○일 기준 ○○객실 예약 가능하며, 숙박 요금은 ○원입니다. 성함과 연락처를 말씀해 주시면 예약 등록해 드리겠습니다.”" },
+        { label: "3단계 · 예약 등록 및 입실 안내", text: "“○○○님 예약 등록 완료되었습니다. 입실 시 로비 AI 프론트 키오스크에서 성함 입력 후 체크인해 주시면 됩니다.”" }
+      ],
+      exceptions: [
+        { title: "장기 연박 · 단체 객실 할인 문의 시", badge: "점주 PUSH", text: "“장기 및 단체 예약 조건은 현장 점주님 확인이 필요합니다. 점주님께 내용을 전달한 뒤 조건 확인 후 바로 연락드리겠습니다.”" },
+        { title: "만실 · 결제 미완료 발생 시", badge: "대안/체크솔루션", text: "만실 시 대체 날짜 또는 인근 지점을 안내하고, 입금·결제 미완료 건은 기존 체크솔루션 처리 기준에 따라 안내·기록합니다." }
+      ]
+    },
+    {
+      id: "call-5",
+      domain: "callcenter",
+      num: "05",
+      title: "일반 문의",
+      shortDesc: "Wi-Fi·주차·비품함 위치·체크아웃 시간 등 QR 즉시 종결 및 미해결 시 5분 내 객실 안내",
+      keywords: ["#QR위치·WiFi즉시종결", "#안내미해결시5분콜백", "#주차·설비장애점주PUSH"],
+      primaryChannel: "객실 고유 QR (위치·FAQ)",
+      controlSummary: "'안내로 해결되지 않음' 선택 시 5분 내 객실 전화로 Wi-Fi 재연결·길 찾기 상세 안내 후 종결",
+      ownerSummary: "주차장 만차·출입 차단기 장애, 현장 안내 표지 오류, 건물 설비 문제는 점주 APP PUSH 이관",
+      tier1Self: [
+        "객실 QR 스캔 → Wi-Fi 비밀번호·연결법, 주차장, 엘리베이터, 계단 위치, 편의시설, 체크아웃 시간, 비품함 위치 메뉴 선택",
+        "정보 안내 페이지 즉시 표시 → 고객이 해결 확인 시 전화 없이 자동 종결"
+      ],
+      tier2Control: [
+        "고객이 '안내로 해결되지 않음' 선택 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 문의 유형 확인(예: Wi-Fi 연결 불가, 길 찾기 어려움) 후 자체 안내 가능 여부 판단 → 객실로 전화해 상세 안내 및 해결 확인"
+      ],
+      tier3Owner: [
+        "주차장 만차·차단기 출입 장애, 현장 안내 표지판 오류, 설비 문제 등 실제 현장 조치가 필요한 경우 점주에게 객실·상황 APP PUSH",
+        "관제가 객실에 전화해 점주 조치 예정 안내 → 점주 현장 조치 후 해결 확인·종결"
+      ],
+      exceptionFlow: "미해결 시: 외부 통신사 장애·건물 공용 설비 문제 → 관제 공지 안내 및 점주/관리사무소 연계 → 고객 안내 후 종결",
+      systems: [
+        { name: "객실 고유 QR", usage: "Wi-Fi·주차·비품함·체크아웃 시간 사진·텍스트 즉시 안내 및 미해결 접수" },
+        { name: "KT 인터넷 전화", usage: "QR 미해결 고객 객실 전화 연결 및 주차·동선 음성 안내" },
+        { name: "점주 APP PUSH", usage: "주차장 출입 장애·현장 표지 오류 등 현장 조치 요청" }
+      ],
+      scripts: [
+        { label: "1단계 · Wi-Fi · 주차 표준 안내", text: "“객실 내 Wi-Fi는 [○○○] 선택 후 비밀번호 [○○○○] 입력 시 연결되며, 주차는 객실당 1대 무료 이용 가능합니다.”" },
+        { label: "2단계 · 편의시설 · 비품함 위치 안내", text: "“전자레인지와 추가 비품함은 ○층 엘리베이터 옆 공용 공간에 비치되어 있습니다.”" },
+        { label: "3단계 · 추가 확인", text: "“안내해 드린 내용으로 해결되셨을까요? 추가로 도움이 필요하시면 언제든 연락해 주세요.”" }
+      ],
+      exceptions: [
+        { title: "호텔 주차장 만차 · 외부 주차 문의 시", badge: "외부/점주", text: "“호텔 내 주차장이 만차일 경우 도보 ○분 거리의 인근 공영주차장(○○주차장)을 이용해 주시면 됩니다. 차단기 오류 시 점주님께 즉시 조치 요청하겠습니다.”" },
+        { title: "퇴실 후 분실물 문의 시", badge: "점주 확인", text: "“이용하셨던 객실 번호와 분실물 품목을 말씀해 주시면 점주님께 습득 여부를 확인한 뒤 연락드리겠습니다.”" }
+      ]
+    },
+    {
+      id: "call-6",
+      domain: "callcenter",
+      num: "06",
+      title: "객실 비품 요청",
+      shortDesc: "QR 비품함 위치 셀프 수령 종결 / 추가 수건·물·비품함 품절 시 점주 APP PUSH 이관",
+      keywords: ["#QR비품함셀프수령", "#품목·수량확인콜", "#추가전달·품절점주PUSH"],
+      primaryChannel: "객실 고유 QR · 비품함",
+      controlSummary: "비품함 위치 미확인·수량 불명확 접수 시 5분 내 객실 전화로 위치·수령 방법 안내 및 수량 확정",
+      ownerSummary: "추가 수건·생수 요청, 비품함 품절, 객실 문 앞 직접 전달 필요 시 점주 APP PUSH(객실·품목·수량) 이관",
+      tier1Self: [
+        "객실 QR 스캔 → 수건·생수·어메니티 기본 제공 기준 및 '비품함 위치' 안내 페이지 확인",
+        "고객이 복도 비품함(또는 RAMAX IoT 스마트 비품함)에서 셀프 수령 → 추가 접수 없으면 전화 없이 자동 종결"
+      ],
+      tier2Control: [
+        "고객이 '비품을 찾을 수 없음 / 수량 문의' 접수 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 객실·품목 확인 후 객실에 전화해 비품함 정확한 위치·비밀번호 및 수령 방법 안내"
+      ],
+      tier3Owner: [
+        "'비품 추가 / 비품함 품절' 접수 시 관제사가 품목·수량 확인 후 점주 APP에 객실/품목/수량 PUSH 발송",
+        "관제가 객실에 전화해 점주 전달 예정 사실 안내 → 점주 보충·전달 완료 → 고객 확인·종결"
+      ],
+      exceptionFlow: "미해결 시: 심야 비품 완전 소진·점주 미응답 지속 → 관제 대체 제공 방안 또는 익일 오전 제공 양해 안내 → 기록 후 종결",
+      systems: [
+        { name: "객실 고유 QR", usage: "비품 제공 기준·비품함 위치 안내 및 추가 비품 품목·수량 신청" },
+        { name: "RAMAX IoT (적용 지점)", usage: "스마트 비품함 비밀번호 안내를 통한 심야 비대면 비품 수령" },
+        { name: "점주 APP PUSH", usage: "객실번호·품목·수량 전달 및 15분 내 미처리 시 자동 재알림" }
+      ],
+      scripts: [
+        { label: "1단계 · 비품함 셀프 수령 안내", text: "“○층 복도 엘리베이터 옆 비품함(스마트 비품함 비번 [○○○○])에서 필요한 수건과 생수를 바로 수령하실 수 있습니다.”" },
+        { label: "2단계 · 추가 전달 점주 PUSH 안내", text: "“네, ○○○호 수건 ○장 추가 요청 확인되었습니다. 현장 점주님께 즉시 전달하여 객실 문 앞으로 가져다드리도록 요청했습니다.”" },
+        { label: "3단계 · 전달 완료 안내", text: "“요청하신 비품 전달이 완료되었습니다. 객실 문 앞 확인 부탁드립니다.”" }
+      ],
+      exceptions: [
+        { title: "비품함 재고 품절 접수 시", badge: "보충 PUSH", text: "점주 APP에 '[품절 보충] ○층 비품함 재고 소진 및 ○○○호 수건 ○장 전달 요청'을 즉시 PUSH합니다." },
+        { title: "심야 시간대 전 지점 비품 소진 시", badge: "익일/대체안내", text: "“죄송합니다. 현재 심야 시간이라 당일 추가 재고가 모두 소진되어 내일 오전 정비가 시작되는 즉시 우선 전달해 드려도 될까요?”" }
+      ]
+    },
+    {
+      id: "call-7",
+      domain: "callcenter",
+      num: "07",
+      title: "객실 시설 고장",
+      shortDesc: "QR 리모컨·TV·냉난방 자가점검 종결 → 미해결 시 관제 원격점검 후 점주 현장 수리 PUSH 이관",
+      keywords: ["#QR자가점검가이드", "#관제원격점검", "#현장수리·긴급점주PUSH"],
+      primaryChannel: "객실 고유 QR (조작 가이드)",
+      controlSummary: "'안내대로 해도 고장' 사진 접수 시 5분 내 객실 전화로 전원·입력 전환 등 기본 점검 및 원격 조치",
+      ownerSummary: "기기 교체, 전원·배선 점검, 현장 수리, 객실 변경 필요 시 점주 APP PUSH(증상·사진) / 도어락·누수 긴급 호출",
+      tier1Self: [
+        "객실 QR 스캔 → 리모컨·TV·냉난방 기본 조작법, 전원/입력 전환 방법, 비상 연락 안내",
+        "고객이 안내에 따라 직접 조작하여 해결 확인 시 전화 없이 자동 종결"
+      ],
+      tier2Control: [
+        "고객이 '안내대로 해도 고장' 선택 및 고장 유형·사진 접수 시 '접수되었습니다. 5분 이내 연락드리겠습니다' 안내",
+        "관제사가 고장 유형·사진 확인 후 객실에 전화해 기본 전원 리셋·원격 제어 조치 안내 및 해결 시 종결"
+      ],
+      tier3Owner: [
+        "관제 원격 조치 불가(기기 교체, 배선 점검, 현장 수리, 객실 변경 필요) 시 객실·증상·사진을 점주 APP PUSH",
+        "관제가 객실 전화로 현장 점검 예정 안내 → 점주 수리·교체·객실 변경 판단 → 관제 고객 확인·종결"
+      ],
+      exceptionFlow: "미해결 시: 도어락·누수·정전 등 긴급 안전/출입 불가 → 관제 즉시 객실 이동 안내 및 점주 긴급 유선 호출 → 현장 안전 확인 후 종결",
+      systems: [
+        { name: "객실 고유 QR", usage: "TV·셋톱박스·냉난방 자가 점검 가이드 제공 및 고장 증상 사진 접수" },
+        { name: "점주 APP PUSH", usage: "고장 기기·증상·사진 전달 및 긴급 건(5분 미확인 시) 유선 호출" },
+        { name: "PMS (객실관리)", usage: "수리 불가·긴급 안전 이슈 발생 시 정상 예비 객실 즉시 재배정" }
+      ],
+      scripts: [
+        { label: "1단계 · 고장 증상 확인 및 1차 원격 점검", text: "“이용에 불편을 드려 죄송합니다. 접수해 주신 ○○○호 기기 오류 확인했습니다. 일시적인 오류일 수 있으니 전원 플러그를 뺐다 다시 꽂거나 외부입력을 한 번 확인해 주시겠습니까?”" },
+        { label: "2단계 · 원격 불가 시 점주 현장 수리 이관", text: "“동일 증상이 계속되면 현장 점주님께 증상과 사진을 즉시 전달하여 방문 점검 및 조치를 진행하도록 하겠습니다.”" },
+        { label: "3단계 · 조치 완료 확인", text: "“점주님 현장 점검이 완료되었습니다. 현재 기기가 정상 작동하는지 확인 부탁드립니다.”" }
+      ],
+      exceptions: [
+        { title: "도어락 고장(객실 문 안 열림) 발생 시", badge: "긴급 출동", text: "“고객님, 많이 당황스러우셨겠습니다. 관제실에서 원격 개방을 먼저 시도해 보고, 작동하지 않으면 점주님을 즉시 긴급 호출하여 개방 또는 예비 객실 이동을 도와드리겠습니다.”" },
+        { title: "객실 내 누수 · 정전 · 화재 경보 등 안전 문제 시", badge: "최우선 대피", text: "“안전을 위해 객실 밖 로비로 잠시 이동해 주시기 바랍니다. 점주님과 관리자에게 즉시 긴급 출동을 요청했습니다.”" }
+      ]
+    }
+  ],
+
+  // 10대 연관 시스템 목록
+  systems: [
+    { num: "01", group: "예약·운영", name: "PMS·CMS (플렉티 PMS)", role: "OTA 예약 자동 적재, 누락 대조, 객실 배정, 입·퇴실 및 정산 관리" },
+    { num: "02", group: "예약·운영", name: "OTA (예약채널)", role: "야놀자·여기어때 등 원본 예약 원장 대조 및 취소/환불 규정 확인" },
+    { num: "03", group: "무인·자동", name: "AI 프론트 (키오스크)", role: "로비 체크인·아웃, 다국어(영/중/일), 추가인원 과금, 원격 미러링 지원" },
+    { num: "04", group: "무인·자동", name: "객실·도움말 고유 QR", role: "Wi-Fi·주차·비품함·리모컨 즉시 안내 및 사진 첨부·5분 콜백 접수" },
+    { num: "05", group: "관제·알림", name: "IONE 관제 알림", role: "체크아웃 예정시간 도달 자동 알림 및 키오스크/장비 오류 이벤트 수신" },
+    { num: "06", group: "현장·이관", name: "점주 APP PUSH", role: "현장 조치(청소·비품·수리)·예외 승인 PUSH 발송 및 완료 사진 회신" },
+    { num: "07", group: "무인·비품", name: "RAMAX IoT 비품함", role: "스마트 비품함 비밀번호 안내를 통한 심야 비대면 비품 수령" },
+    { num: "08", group: "통신·AI", name: "KT 인터넷 전화/문자", role: "5분 콜백 SLA 수·발신, 통화 녹취, 체크인 가이드 알림톡 발송" },
+    { num: "09", group: "관제·결제", name: "PG 결제 · 체크솔루션", role: "카드 승인·이중결제 검증, 추가 요금 결제 및 계좌 선환불 처리·기록" },
+    { num: "10", group: "관제·안전", name: "Hikvision VMS", role: "출입구·복도 안전 관제 및 출입 인원 참고 확인(단정·추궁 발언 금지)" }
+  ],
+
+  // 근무조별 인수인계서 (신규 15개 항목 ID와 100% 연결)
+  shifts: {
+    a: {
+      id: "a",
+      name: "A조 (주간반)",
+      hours: "09:00 ~ 17:00 (8시간)",
+      headcount: "3명",
+      color: "blue",
+      badge: "OTA 적재 누락 점검 · IONE 퇴실 콜 · 대실 운영 피크 · 주간 점주 PUSH 소통",
+      missions: [
+        { title: "OTA-PMS 적재 정합성 사수", desc: "플렉티 PMS 자동 적재 내역과 OTA 원장을 대조해 미적재·중복·불일치 건만 신속히 보완하고, 재고 부족 시 점주 APP PUSH로 사전 조정합니다." },
+        { title: "IONE 퇴실 알림 기반 회전율 관리", desc: "IONE에 표출되는 체크아웃 예정시간 알림 객실을 확인하여 미퇴실 콜 및 유료 연장을 처리하고 청소팀 정비를 연결합니다." },
+        { title: "대실 운영 및 주간 현장 PUSH 허브", desc: "오후 대실 가용 객실·마감시간을 안내하고, 퇴실 후 발견된 청결·비품·시설 고장 건을 주간 점주에게 즉시 PUSH해 입실 전 정비를 마칩니다." }
+      ],
+      timeline: [
+        { time: "09:00 ~ 10:30", state: "C조 인계 & 야간 OTA 적재 누락 점검", action: "C조 야간 특이사항(노쇼·시설고장·임시조치) 인계 후 밤사이 유입된 OTA-PMS 자동 적재 누락·불일치 건 점검", sys: "PMS, OTA" },
+        { time: "10:30 ~ 13:00", state: "IONE 퇴실 알림 콜 & 청소 전환", action: "IONE 체크아웃 예정시간 도달 알림 객실 확인 후 미퇴실 객실 전화(퇴실/연장) 및 연락 두절 시 점주 PUSH", sys: "IONE, PMS, KT전화" },
+        { time: "13:00 ~ 15:30", state: "대실 운영 피크 & QR/전화 문의 응대", action: "대실 이용시간·마감기준 안내 및 QR 미해결 건(5분 내 콜백), 주간 청결·비품·시설 고장 점주 APP PUSH 전달", sys: "AI프론트, QR, 점주APP" },
+        { time: "15:30 ~ 17:00", state: "입실 시작 지원 & B조 인수인계", action: "얼리·외국인 체크인 키오스크 원격 지원 / 미적재 점검 결과·미체크인·대실 잔여·점주 미완료 PUSH 목록 B조 인계", sys: "AI프론트, PMS" }
+      ],
+      tasks: [
+        { priority: "★★★ 최우선", title: "OTA 예약 관리 (누락·불일치 점검)", domain: "reservation", itemId: "res-1", note: "플렉티 PMS 자동 적재 대조 → 누락·중복·불일치 건만 확인 및 수기 보완 (재고 부족 시 점주 PUSH)" },
+        { priority: "★★★ 최우선", title: "체크아웃 · 퇴실 콜 (IONE 알림)", domain: "checkinout", itemId: "cio-3", note: "IONE 퇴실시각 알림 확인 → 미퇴실 객실 전화(퇴실/유료연장) → 연락 불가 시 점주 현장 확인 PUSH" },
+        { priority: "★★★ 최우선", title: "대실 운영 문의 · 마감 관리", domain: "checkinout", itemId: "cio-4", note: "대실 가능 객실·이용시간·마감기준 안내 및 당일 조기마감 필요 시 점주 APP 설정·동기화" },
+        { priority: "★★ 높음", title: "주간·외국인 체크인 원격 지원", domain: "checkinout", itemId: "cio-2", note: "AI 프론트 다국어/예약 오류 IONE 알림 수신 시 원격 미러링·번역 도구·비밀번호 발급 지원" },
+        { priority: "★★ 높음", title: "주간 청결 · 비품 · 시설 고장 PUSH 이관", domain: "callcenter", itemId: "call-2", note: "QR 사진 접수·전화 불만 확인 후 점주 APP PUSH 발송 및 완료 사진 검수" },
+        { priority: "★ 보통", title: "결제·환불 & 객실 변경", domain: "callcenter", itemId: "call-3", note: "권한 내 이중결제·체크솔루션 환불 처리, 규정 외 예외 환불·무료 업그레이드는 점주 승인 PUSH" }
+      ],
+      handoverTitle: "16:40 필수 실행: A조 → B조 교대 인수인계 5대 체크리스트",
+      handoverItems: [
+        "당일 OTA-PMS 적재 대조 완료 여부 (17시 이전 유입된 모든 당일 숙박·대실 예약 누락·불일치 점검 완료)",
+        "17시 이후 입실 예정 미체크인 리스트 (연박자·얼리 체크인 완료 건 제외 대기 객실 공유)",
+        "대실 이용 중 객실 및 퇴실 예정 시간 (현재 대실 투숙 객실 번호와 퇴실 마감 시각 전달)",
+        "점주 APP PUSH 미완료 티켓 목록 (청소 재정비, 비품 전달, 시설 수리 중 점주 완료 회신 대기 건)",
+        "예외 승인/특이사항 메모 (점주 승인 대기 환불 건, 추가 인원 예정 객실, 단체 예약 특이사항)"
+      ]
+    },
+    b: {
+      id: "b",
+      name: "B조 (저녁·피크반)",
+      hours: "17:00 ~ 01:00 (8시간)",
+      headcount: "6명 (최다 배치)",
+      color: "emerald",
+      badge: "AI 프런트 체크인 피크 방어 · QR 5분 콜백 집중 · 추가 인원·객실 불만 즉각 처리",
+      missions: [
+        { title: "체크인 골든타임(17~23시) 무중단 지원", desc: "AI 프론트 키오스크가 1차 체크인을 전담하되, 예약 미조회·인증 실패·조작 미숙으로 IONE 알림이 뜨면 원격 미러링으로 즉시 입실시킵니다." },
+        { title: "QR '5분 이내 콜백' SLA 준수", desc: "저녁 피크에 집중되는 객실 변경, 청결(사진 접수), 비품 요청, 일반 문의를 5분 내 콜백으로 해결하고 현장 조치는 즉시 점주 APP PUSH로 이관합니다." },
+        { title: "추가 인원 확인 및 심야 이전 클레임 차단", desc: "기준 인원 초과·추가 인원 신청 건을 확인해 권한 내 결제 처리하고, 입실 직후 불만은 초동에 해결해 심야(C조) 민원으로 번지지 않게 차단합니다." }
+      ],
+      timeline: [
+        { time: "17:00 ~ 19:00", state: "A조 인계 & 저녁 체크인 시작", action: "A조로부터 미체크인 리스트·대실 잔여·점주 미완료 PUSH 인수인계 및 AI 프론트 원격 체크인 지원 시작", sys: "PMS, AI프론트, IONE" },
+        { time: "19:00 ~ 22:30", state: "체크인 · QR 5분 콜백 최고 피크", action: "키오스크 원격 미러링, QR 5분 내 콜백(객실변경·청결사진·비품·일반문의), 추가 인원 확인 및 점주 APP PUSH", sys: "AI프론트, QR, 점주APP" },
+        { time: "22:30 ~ 00:00", state: "야간 숙박 예약 · 미체크인 확인", action: "심야 워크인·전화 예약 안내 및 입실 예정 시간 경과 미체크인 예약자 방문 여부 확인", sys: "PMS, KT전화·문자" },
+        { time: "00:00 ~ 01:00", state: "자정 마감 점검 & C조 인수인계", action: "미체크인 잔여 객실(노쇼 후보), 잔여 공실 현황, 점주 미완료 PUSH 및 심야 비상 연락망 정리 후 C조 인계", sys: "PMS, 점주APP" }
+      ],
+      tasks: [
+        { priority: "★★★ 최우선", title: "예약·외국인 체크인 & 현장 키오스크 지원", domain: "checkinout", itemId: "cio-1", note: "IONE 오류 알림 시 AI 프론트 원격 미러링·예약 재조회·키 재발급으로 1분 내 입실 완료" },
+        { priority: "★★★ 최우선", title: "객실 비품 · 일반 문의 (QR 5분 콜백)", domain: "callcenter", itemId: "call-6", note: "비품함 위치 안내 또는 추가 수건·생수 요청 시 품목·수량 확인 후 점주 APP PUSH 발송" },
+        { priority: "★★★ 최우선", title: "객실 크기/변경 · 청결 불만 (사진 확인)", domain: "callcenter", itemId: "call-1", note: "심각한 오염 사진은 선전화 사과·객실 교체 제안, 단순 변심 변경은 공실·차액 확인 후 재배정" },
+        { priority: "★★ 높음", title: "추가 인원 확인 및 과금 처리", domain: "reservation", itemId: "res-3", note: "QR 추가 인원 신청 시 5분 내 객실 전화 → 정원·요금 안내 후 결제·PMS 반영 (침구·초과는 점주 PUSH)" },
+        { priority: "★★ 높음", title: "숙박 운영 · 전화 예약 문의", domain: "reservation", itemId: "res-2", note: "저녁 피크 숙박 가용 객실·요금 안내 및 전화 예약 PMS 등록 (장기·단체는 점주 PUSH)" },
+        { priority: "★★ 높음", title: "결제·환불 (이중결제·예외 승인)", domain: "callcenter", itemId: "call-3", note: "이중결제·입실 전 오류는 권한 내 취소·체크솔루션 처리 / 입실 후 예외 환불은 점주 승인 PUSH" }
+      ],
+      handoverTitle: "00:40 필수 실행: B조 → C조 교대 인수인계 5대 체크리스트",
+      handoverItems: [
+        "미체크인 잔여 객실 리스트 (01시 기준 미입실 예약 건: 도착 예정 시간 확인 건 vs 연락 두절 건 구분)",
+        "당일 객실 가용 현황 및 만실 여부 (심야 워크인 문의 대응용 잔여 공실 수 및 객실 타입 공유)",
+        "점주 APP PUSH 미완료·보류 건 (저녁 시간 발송된 청결/비품/시설 고장 중 미완료 티켓 목록)",
+        "야간 특이 고객 메모 (추가 인원 확인 필요 객실, 불만 이력 객실, 연장 예정 객실 리스트)",
+        "점주 심야 비상 연락처 확인 (01시 이후 누수·정전·도어락 고장 등 긴급 유선 호출할 지점별 연락망)"
+      ]
+    },
+    c: {
+      id: "c",
+      name: "C조 (심야·새벽반)",
+      hours: "01:00 ~ 09:00 (8시간)",
+      headcount: "2명 (소수 정예)",
+      color: "slate",
+      badge: "무인 심야 원격 체크인 · 도어락/누수 긴급 초동 대응 · RAMAX IoT 비품함 안내",
+      missions: [
+        { title: "무인 심야 시간대 원격 입실 완결", desc: "현장 상주 인력이 없는 심야(01~09시)에 도착하는 숙박·워크인 고객이 키오스크 오류 없이 입실하도록 원격 미러링·비밀번호 발급을 끝까지 책임집니다." },
+        { title: "심야 긴급 상황(도어락·누수·청결) 골든타임 대응", desc: "새벽 시간대 도어락 잠김, 누수, 정전, 심각한 청결 클레임 발생 시 예비 공실 무상 재배정 선조치 또는 점주 긴급 유선 호출을 즉시 실행합니다." },
+        { title: "A조(주간반) 출근 전 야간 데이터 정리", desc: "새벽 동안 유입된 OTA 신규 예약, 노쇼 확정 내역, 야간 임시 조치 객실을 일목요연하게 정리해 09시 A조에 인계합니다." }
+      ],
+      timeline: [
+        { time: "01:00 ~ 03:00", state: "B조 인계 & 심야 입실 피크", action: "B조로부터 미체크인 리스트·잔여 공실 인계 및 심야 워크인·늦은 체크인 고객 AI 프론트 원격 지원", sys: "PMS, AI프론트, IONE" },
+        { time: "03:00 ~ 06:00", state: "심야 정적 시간대 상시 관제", action: "IONE 알림·QR 티켓·VMS·대표번호 상시 대기(교대 휴식 시 1인 상시 관제 필수) 및 도어락·냉난방 긴급 대응", sys: "IONE, QR, VMS, 전화" },
+        { time: "06:00 ~ 08:00", state: "이른 아침 조기 퇴실 & 문의 응대", action: "새벽 비행·출장 조기 체크아웃 고객 퇴실 안내 및 밤사이 자동 적재·유입된 OTA 신규 예약 1차 점검", sys: "PMS, AI프론트, OTA" },
+        { time: "08:00 ~ 09:00", state: "야간 마감 정산 & A조 인수인계", action: "전일 노쇼(No-Show) 정리, 야간 발생 시설 고장·임시 객실 이동·미완료 PUSH 내역 정리 후 09:00 A조 인계", sys: "PMS, OTA, 점주APP" }
+      ],
+      tasks: [
+        { priority: "★★★ 최우선", title: "야간 예약 체크인 & 현장 키오스크 지원", domain: "checkinout", itemId: "cio-5", note: "심야 도착 예약자·외국인 AI 프론트 원격 미러링 조작, 키 재발급 및 비밀번호 안내" },
+        { priority: "★★★ 최우선", title: "야간 시설 고장 · 심야 긴급 상황 대응", domain: "callcenter", itemId: "call-7", note: "도어락 불량(원격 개방/공실 이동), 누수·정전 발생 시 고객 로비 대피 안내 및 점주 긴급 유선 호출" },
+        { priority: "★★ 높음", title: "심야 청결 클레임 · 객실 변경 선조치", domain: "callcenter", itemId: "call-2", note: "새벽 청소 인력 부재 시 잔여 예비 객실 무료 재배정 선조치 및 기존 객실 판매 중지(OOO)" },
+        { priority: "★★ 높음", title: "심야 비품(RAMAX IoT 비품함) 안내", domain: "callcenter", itemId: "call-6", note: "새벽 비품 요청 시 비품함 위치·스마트 비품함 비밀번호 안내 또는 점주 PUSH 발송" },
+        { priority: "★ 보통", title: "조기 체크아웃 · 노쇼 정리 및 A조 인계", domain: "checkinout", itemId: "cio-3", note: "이른 아침 퇴실 처리, 전일 노쇼 정리 및 야간 유입 OTA 신규 예약 A조 전달" }
+      ],
+      handoverTitle: "08:40 필수 실행: C조 → A조 교대 인수인계 5대 체크리스트",
+      handoverItems: [
+        "야간 유입 OTA 신규 예약 및 적재 점검 메모 (01~09시 사이 유입된 호텔별 OTA 예약 건 전달)",
+        "전일 미입실(노쇼) 및 조기 퇴실 객실 현황 (노쇼 처리 객실과 새벽 조기 퇴실 완료 객실 공유)",
+        "야간 발생 시설 고장 · 청결 OOO(판매중지) 객실 (점주 수리·재청소가 필요한 객실 번호 및 증상·사진)",
+        "심야 임시 조치 객실 내역 (원격 비밀번호 발급, 객실 무료 재배정, 추가 인원 보류 건 등 점주 확인 사항)",
+        "오전 09시 이후 IONE 퇴실 알림 예외 객실 (연장 예약·연박 객실 등 A조 퇴실 콜 시 제외할 객실)"
+      ]
+    }
+  }
+};
+
+// ============================================================================
+// 2. REAL-TIME BLANK REPLACEMENT ENGINE (18 BLANKS)
+// ============================================================================
+const blankState = {
+  hotel: "", guest: "", ota: "", room: "", roomType: "",
+  date: "", pax: "", time: "", duration: "", mins: "",
+  price: "", fee: "", qty: "", floor: "", wifi: "",
+  pin: "", place: "", purpose: "", checkItem: ""
+};
+
+const sampleValues = {
+  hotel: "스테이 강남", guest: "김민수", ota: "야놀자", room: "301", roomType: "디럭스",
+  date: "12월 7일", pax: "2", time: "12", duration: "4", mins: "3",
+  price: "20,000", fee: "30", qty: "2", floor: "3", wifi: "STAY_GANGNAM_5G",
+  pin: "1234*", place: "역삼공영", purpose: "예약 일정", checkItem: "금일 숙박"
+};
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function fmtToken(val, suffix, fallback) {
+  if (val && val.trim() !== "") {
+    const clean = val.trim();
+    const text = suffix && !clean.endsWith(suffix) ? clean + suffix : clean;
+    return `<span class="blank-filled">${escapeHtml(text)}</span>`;
+  }
+  return `<span class="blank-unfilled">${escapeHtml(fallback)}</span>`;
+}
+
+function renderText(raw) {
+  if (!raw) return "";
+  let s = escapeHtml(raw);
+
+  s = s.replace(/\[연락 목적\]/g, () => fmtToken(blankState.purpose, "", "[연락 목적]"));
+  s = s.replace(/\[확인 항목\]/g, () => fmtToken(blankState.checkItem, "", "[확인 항목]"));
+  s = s.replace(/\[○○○○\]/g, () => fmtToken(blankState.pin, "", "[○○○○]"));
+  s = s.replace(/\[○○○\]/g, () => fmtToken(blankState.wifi, "", "[○○○]"));
+
+  s = s.replace(/○○호텔/g, () => fmtToken(blankState.hotel, "호텔", "○○호텔"));
+  s = s.replace(/○○○님/g, () => fmtToken(blankState.guest, "님", "○○○님"));
+  s = s.replace(/○○○호/g, () => fmtToken(blankState.room, "호", "○○○호"));
+  s = s.replace(/○○호/g, () => fmtToken(blankState.room, "호", "○○호"));
+  s = s.replace(/○○객실/g, () => fmtToken(blankState.roomType, "객실", "○○객실"));
+  s = s.replace(/○○타입/g, () => fmtToken(blankState.roomType, "타입", "○○타입"));
+  s = s.replace(/○○주차장/g, () => fmtToken(blankState.place, "주차장", "○○주차장"));
+  s = s.replace(/○○지점/g, () => fmtToken(blankState.place, "지점", "○○지점"));
+  s = s.replace(/\(야놀자·여기어때 등\)/g, () => blankState.ota ? `(${fmtToken(blankState.ota, "", "")})` : `(야놀자·여기어때 등)`);
+  s = s.replace(/\(야놀자 등\)/g, () => blankState.ota ? `(${fmtToken(blankState.ota, "", "")})` : `(야놀자 등)`);
+
+  s = s.replace(/○월 ○일/g, () => fmtToken(blankState.date, "", "○월 ○일"));
+  s = s.replace(/○시간/g, () => fmtToken(blankState.duration, "시간", "○시간"));
+  s = s.replace(/○시/g, () => fmtToken(blankState.time, "시", "○시"));
+  s = s.replace(/○분/g, () => fmtToken(blankState.mins, "분", "○분"));
+  s = s.replace(/○원/g, () => fmtToken(blankState.price, "원", "○원"));
+  s = s.replace(/○%/g, () => fmtToken(blankState.fee, "%", "○%"));
+  s = s.replace(/○명/g, () => fmtToken(blankState.pax, "명", "○명"));
+  s = s.replace(/○장/g, () => fmtToken(blankState.qty, "장", "○장"));
+  s = s.replace(/○층/g, () => fmtToken(blankState.floor, "층", "○층"));
+
+  return s;
+}
+
+function getPlainReplacedText(raw) {
+  const temp = document.createElement("div");
+  temp.innerHTML = renderText(raw);
+  return temp.textContent || temp.innerText || "";
+}
+
+function copyScript(encodedRaw) {
+  const raw = decodeURIComponent(encodedRaw);
+  const plain = getPlainReplacedText(raw);
+  navigator.clipboard.writeText(plain).then(() => {
+    showToast("복사 완료: " + (plain.length > 36 ? plain.slice(0, 36) + "..." : plain));
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.remove("opacity-0");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    toast.classList.add("opacity-0");
+  }, 2200);
+}
+
+function updateFilledBadge() {
+  const keys = Object.keys(blankState);
+  const filled = keys.filter(k => blankState[k] && blankState[k].trim() !== "").length;
+  document.getElementById("filledCountBadge").textContent = `${filled}/${keys.length}`;
+}
+
+function bindBlankInputs() {
+  document.querySelectorAll(".blank-input").forEach(inp => {
+    const key = inp.dataset.blank;
+    inp.value = blankState[key] || "";
+    inp.addEventListener("input", (e) => {
+      blankState[key] = e.target.value;
+      updateFilledBadge();
+      renderCurrentRoute();
+    });
+  });
+}
+
+function fillSampleValues() {
+  Object.assign(blankState, sampleValues);
+  bindBlankInputs();
+  updateFilledBadge();
+  renderCurrentRoute();
+  showToast("샘플 값이 18개 빈칸에 모두 적용되었습니다.");
+}
+
+function resetBlankValues() {
+  Object.keys(blankState).forEach(k => blankState[k] = "");
+  bindBlankInputs();
+  updateFilledBadge();
+  renderCurrentRoute();
+  showToast("모든 빈칸이 초기화되었습니다.");
+}
+
+function toggleBlankPanel() {
+  document.getElementById("blankPanel").classList.toggle("hidden");
+}
+
+// ============================================================================
+// 3. COMMON NAVIGATION HELPERS (HOME / PREV STEP / BREADCRUMB / MENU SYNC)
+// ============================================================================
+function getParentRoute(route) {
+  // Tier 3 -> Tier 2: /domain/:domainId/:itemId/detail -> /domain/:domainId/:itemId
+  if (route.startsWith("/domain/") && route.endsWith("/detail")) {
+    return route.replace(/\/detail$/, "");
+  }
+  // Tier 2 -> Tier 1: /domain/:domainId/:itemId -> /domain/:domainId
+  const parts = route.split("/");
+  if (route.startsWith("/domain/") && parts.length === 4) {
+    return `/domain/${parts[2]}`;
+  }
+  // Tier 1 / Escalation / Shifts -> Home
+  if (route.startsWith("/domain/") || route === "/escalation" || route.startsWith("/shifts/")) {
+    return "/overview";
+  }
+  return null;
+}
+
+function goPrevStep() {
+  const route = (window.location.hash || "#/overview").replace(/^#/, "");
+  const parent = getParentRoute(route);
+  if (parent) {
+    window.location.hash = "#" + parent;
+  }
+}
+
+function updateCommonNav(route) {
+  const backBtn = document.getElementById("backStepBtn");
+  const parent = getParentRoute(route);
+  backBtn.disabled = !parent;
+
+  // Build Breadcrumb Trail
+  const trail = document.getElementById("breadcrumbTrail");
+  let crumbs = [`<a href="#/overview" class="hover:text-white transition">🏠 홈(3대 영역)</a>`];
+
+  if (route.startsWith("/domain/")) {
+    const parts = route.split("/");
+    const domainId = parts[2];
+    const dom = DATA.domains.find(d => d.id === domainId);
+    if (dom) {
+      const colorText = domainId === "reservation" ? "text-blue-300" : domainId === "checkinout" ? "text-emerald-300" : "text-violet-300";
+      crumbs.push(`<span>/</span><a href="#/domain/${dom.id}" class="hover:text-white ${colorText} font-bold">1차: ${dom.title}</a>`);
+      if (parts[3]) {
+        const item = DATA.items.find(i => i.id === parts[3]);
+        if (item) {
+          crumbs.push(`<span>/</span><a href="#/domain/${dom.id}/${item.id}" class="hover:text-white text-indigo-200 font-bold">2차: ${item.title}</a>`);
+          if (parts[4] === "detail") {
+            crumbs.push(`<span>/</span><span class="text-amber-300 font-extrabold">3차: 상세 멘트·예외·시스템</span>`);
+          }
+        }
+      }
+    }
+  } else if (route === "/escalation") {
+    crumbs.push(`<span>/</span><span class="text-amber-300 font-bold">점주 이관(APP PUSH) 운영 기준</span>`);
+  } else if (route.startsWith("/shifts/")) {
+    const key = route.split("/")[2] || "a";
+    const s = DATA.shifts[key] || DATA.shifts.a;
+    crumbs.push(`<span>/</span><span class="text-indigo-200 font-bold">근무조 인수인계서: ${s.name}</span>`);
+  } else {
+    crumbs.push(`<span>/</span><span class="text-indigo-200 font-bold">전체 체계 &amp; 접점별 수단 배분표</span>`);
+  }
+  trail.innerHTML = crumbs.join(" ");
+
+  // Highlight Quick Menu Buttons & Left Sidebar
+  document.querySelectorAll(".quick-menu-btn").forEach(btn => {
+    const m = btn.dataset.menu;
+    const isActive =
+      (m === "overview" && route === "/overview") ||
+      (m === "reservation" && route.startsWith("/domain/reservation")) ||
+      (m === "checkinout" && route.startsWith("/domain/checkinout")) ||
+      (m === "callcenter" && route.startsWith("/domain/callcenter")) ||
+      (m === "escalation" && route === "/escalation") ||
+      (m === "shift-a" && route === "/shifts/a") ||
+      (m === "shift-b" && route === "/shifts/b") ||
+      (m === "shift-c" && route === "/shifts/c");
+
+    btn.className = `quick-menu-btn px-2.5 py-1 rounded-md font-semibold transition ${
+      isActive ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-700 hover:text-white"
+    }`;
+  });
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    const r = link.dataset.route;
+    const isActive =
+      (r === "/overview" && route === "/overview") ||
+      (r !== "/overview" && route.startsWith(r));
+    if (isActive) {
+      link.classList.add("bg-indigo-50", "text-indigo-700");
+      link.classList.remove("text-slate-700");
+    } else {
+      link.classList.remove("bg-indigo-50", "text-indigo-700");
+      link.classList.add("text-slate-700");
+    }
+  });
+}
+
+// ============================================================================
+// 4. TIER 0 (HOME): 3대 업무 영역 (예약관리 · 체크인&아웃 · 전화응대) & 점주 이관 구조
+// ============================================================================
+function renderOverview() {
+  return `
+    <div class="max-w-5xl mx-auto space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 px-2.5 py-0.5 rounded-full mb-2">
+              HOME · 3대 핵심 업무 체계 (관제 1차 컨트롤 → 점주 APP PUSH 이관)
+            </span>
+            <h2 class="text-xl lg:text-2xl font-extrabold tracking-tight">호텔 통합 관제센터 표준 업무 처리 FLOW</h2>
+            <p class="text-xs lg:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              전체 업무를 <b>① 예약관리(3) · ② 체크인&amp;아웃(5) · ③ 전화응대(7)</b> 3대 영역으로 분류합니다.<br/>
+              <b>1차 시스템 셀프</b> → <b>2차 관제 개입·자체 처리(5분 내 콜백)</b> 후, 현장 조치·예외 승인이 필요한 이슈만 <b>3차 점주 APP PUSH로 이관</b>합니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="#/escalation" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">📲 점주 이관(PUSH) 기준</a>
+            <a href="#/shifts/a" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-xl transition">A조</a>
+            <a href="#/shifts/b" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl transition">B조</a>
+            <a href="#/shifts/c" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition">C조</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Core Domains (Click -> Go to Tier 1) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">1. 관제 컨트롤 3대 업무 영역 (클릭하여 1차 항목 리스트 진입)</h3>
+          <span class="text-xs text-indigo-600 font-bold">영역을 선택하여 항목별 관제·이관 구조 확인 →</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          ${DATA.domains.map(dom => {
+            const borderMap = {
+              blue: "hover:border-blue-500 border-slate-200",
+              emerald: "hover:border-emerald-500 border-slate-200",
+              violet: "hover:border-violet-500 border-slate-200"
+            };
+            const badgeMap = {
+              blue: "bg-blue-50 text-blue-700",
+              emerald: "bg-emerald-50 text-emerald-700",
+              violet: "bg-violet-50 text-violet-700"
+            };
+            const domainItems = DATA.items.filter(i => i.domain === dom.id);
+
+            return `
+              <a href="${dom.route}" class="group bg-white border ${borderMap[dom.color]} rounded-2xl p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md ${badgeMap[dom.color]}">${dom.badge}</span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-indigo-600 transition">1차 목록 열기 →</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 transition flex items-center gap-2">
+                    <span>${dom.icon}</span><span>${dom.title}</span>
+                  </h4>
+                  <p class="text-[11px] font-bold text-slate-500 mt-0.5">${dom.subtitle}</p>
+                  <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${dom.summary}</p>
+
+                  <!-- Included Items Preview Pills -->
+                  <div class="mt-3 pt-3 border-t border-slate-100">
+                    <div class="text-[10px] font-bold text-slate-400 mb-1.5">포함 항목 (${domainItems.length}개):</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${domainItems.map(it => `<span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${it.title}</span>`).join("")}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-[11px]">
+                  <div class="bg-indigo-50/70 text-indigo-950 rounded-lg px-2.5 py-1.5">
+                    <span class="font-extrabold">🎧 관제 컨트롤:</span> ${dom.controlScope}
+                  </div>
+                  <div class="bg-amber-50/80 text-amber-950 rounded-lg px-2.5 py-1.5">
+                    <span class="font-extrabold">📲 점주 이관:</span> ${dom.ownerEscalation}
+                  </div>
+                </div>
+              </a>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- 4대 1차 표준화 수단 배분표 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">2. 접점별 1차 표준화 수단 배분 &amp; 관제·점주 전환 트리거</h3>
+          <span class="text-xs text-slate-500">정상 건은 1차 수단 종결 · 미해결 시 5분 내 관제 콜백 · 현장 조치는 점주 PUSH</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${DATA.channelDistribution.map(ch => {
+            const headerColor = {
+              blue: "bg-blue-50 border-blue-200 text-blue-950",
+              emerald: "bg-emerald-50 border-emerald-200 text-emerald-950",
+              indigo: "bg-indigo-50 border-indigo-200 text-indigo-950",
+              violet: "bg-violet-50 border-violet-200 text-violet-950"
+            };
+            return `
+              <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-2.5">
+                <div>
+                  <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                    <div>
+                      <span class="text-sm font-extrabold text-slate-900">${ch.tool}</span>
+                      <span class="text-[11px] font-bold text-slate-500 ml-1.5">(${ch.sub})</span>
+                    </div>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${headerColor[ch.color]}">1차 전담</span>
+                  </div>
+                  <div class="text-[11px] font-bold text-indigo-700 mt-2">적용 업무: ${ch.targets}</div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ch.mechanism}</p>
+                </div>
+                <div class="space-y-1.5 pt-2 border-t border-slate-100 text-[11px]">
+                  <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 text-slate-800">
+                    <b class="text-indigo-700">▶ 2차 관제 개입:</b> ${ch.controlTrigger}
+                  </div>
+                  <div class="bg-amber-50/70 rounded-lg px-2.5 py-1.5 text-amber-950">
+                    <b class="text-amber-800">▶ 3차 점주 PUSH:</b> ${ch.ownerPush}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- 10대 연관 시스템 한눈에 보기 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">3. 관제·현장 연동 10대 핵심 시스템</h3>
+          <span class="text-xs text-slate-500">플렉티 PMS · AI 프런트 · IONE · 객실 QR · 점주 APP PUSH</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${DATA.systems.map(sys => `
+            <div class="border border-slate-200/90 rounded-xl p-3 hover:bg-slate-50 transition flex items-start gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="text-[10px] font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded">${sys.num}</span>
+                <span class="text-[10px] font-bold text-slate-500 mt-1">${sys.group}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900">${sys.name}</div>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${sys.role}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 5. TIER 1 (1차 화면): 선택한 대분류(예약관리 / 체크인&아웃 / 전화응대) 내 관제 항목 리스트
+// ============================================================================
+function renderTier1(domainId) {
+  const dom = DATA.domains.find(d => d.id === domainId);
+  if (!dom) return renderOverview();
+
+  const domainItems = DATA.items.filter(i => i.domain === domainId);
+  const badgeStyle = domainId === "reservation" ? "bg-blue-600" : domainId === "checkinout" ? "bg-emerald-600" : "bg-violet-600";
+  const hoverBorder = domainId === "reservation" ? "hover:border-blue-500" : domainId === "checkinout" ? "hover:border-emerald-500" : "hover:border-violet-500";
+  const tagColor = domainId === "reservation" ? "text-blue-700 bg-blue-50" : domainId === "checkinout" ? "text-emerald-700 bg-emerald-50" : "text-violet-700 bg-violet-50";
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <!-- Domain Header & Quick Switcher -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold ${tagColor} px-2.5 py-0.5 rounded-md mb-1.5">
+              1차 화면 · 관제 컨트롤 항목 분류 (${dom.badge})
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900">${dom.icon} ${dom.title} — 항목별 관제 처리 &amp; 점주 이관 기준</h2>
+            <p class="text-xs text-slate-600 mt-1">${dom.summary}</p>
+          </div>
+          <a href="#/overview" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl shrink-0 transition">
+            🏠 홈(3대 영역)으로
+          </a>
+        </div>
+
+        <!-- Domain Switch Tabs -->
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 text-xs">
+          <span class="text-[11px] font-bold text-slate-400 mr-1">영역 전환:</span>
+          ${DATA.domains.map(d => `
+            <a href="#/domain/${d.id}" class="px-3 py-1.5 rounded-xl font-extrabold transition ${
+              d.id === domainId ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }">
+              ${d.icon} ${d.title} (${DATA.items.filter(x => x.domain === d.id).length})
+            </a>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Item Cards Grid -->
+      <div class="grid grid-cols-1 gap-4">
+        ${domainItems.map(item => `
+          <a href="#/domain/${domainId}/${item.id}"
+             class="group bg-white border border-slate-200 ${hoverBorder} rounded-2xl p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg ${badgeStyle} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${item.num}</span>
+                  <h3 class="text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 transition">${item.title}</h3>
+                  <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">1차: ${item.primaryChannel}</span>
+                </div>
+                <span class="text-xs font-bold ${tagColor} px-3 py-1.5 rounded-xl shrink-0 self-start sm:self-auto">
+                  2차 처리 FLOW · 이관 구조 →
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${item.shortDesc}</p>
+            </div>
+
+            <!-- Control vs Owner Split Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 text-xs">
+              <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-2 text-indigo-950">
+                <span class="font-extrabold text-indigo-800 block text-[11px] mb-0.5">🎧 2차 관제 컨트롤 범위</span>
+                <span>${item.controlSummary}</span>
+              </div>
+              <div class="bg-amber-50/80 border border-amber-100 rounded-xl px-3 py-2 text-amber-950">
+                <span class="font-extrabold text-amber-800 block text-[11px] mb-0.5">📲 3차 점주 APP PUSH 이관 조건</span>
+                <span>${item.ownerSummary}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${item.keywords.map(k => `<span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${k}</span>`).join("")}
+            </div>
+          </a>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 6. TIER 2 (2차 화면): 1차 시스템 셀프 → 2차 관제 개입 → 3차 점주 PUSH 이관 → 4차 예외 대응
+// ============================================================================
+function renderTier2(domainId, itemId) {
+  const dom = DATA.domains.find(d => d.id === domainId);
+  const item = DATA.items.find(i => i.id === itemId && i.domain === domainId);
+  if (!dom || !item) return renderTier1(domainId);
+
+  const ctaBtn = domainId === "reservation" ? "bg-blue-600 hover:bg-blue-700" : domainId === "checkinout" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-violet-600 hover:bg-violet-700";
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <!-- Tier 2 Header -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold bg-indigo-50 text-indigo-800 px-2.5 py-0.5 rounded-md mb-1.5">
+            2차 화면 · 단계별 처리 FLOW &amp; 점주 이관 구조 (${dom.title} #${item.num})
+          </span>
+          <h2 class="text-xl font-extrabold text-slate-900">${item.title} — 관제 처리 및 점주 이관 FLOW</h2>
+          <p class="text-xs text-slate-600 mt-1">${item.shortDesc}</p>
+        </div>
+        <a href="#/domain/${domainId}/${item.id}/detail" class="${ctaBtn} text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm shrink-0 transition">
+          3차 상세 응대 멘트 · 예외 · 시스템 →
+        </a>
+      </div>
+
+      <!-- 3-Tier Escalation Flow (① 1차 셀프 -> ② 2차 관제 -> ③ 3차 점주 PUSH) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- ① 1차 시스템 셀프 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg">① 1차 시스템 셀프 처리·안내</span>
+              <span class="text-[11px] font-bold text-slate-500">${item.primaryChannel}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3">정상 완료 시 관제 개입 없이 자동 종결됩니다.</p>
+            <ol class="space-y-2 text-xs text-slate-800">
+              ${item.tier1Self.map((step, idx) => `
+                <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <span class="font-extrabold text-slate-500 shrink-0">${idx + 1}.</span>
+                  <span class="leading-relaxed">${step}</span>
+                </li>
+              `).join("")}
+            </ol>
+          </div>
+        </div>
+
+        <!-- ② 2차 관제 개입·자체 처리 -->
+        <div class="bg-white border-2 border-indigo-200 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold bg-indigo-600 text-white px-2.5 py-1 rounded-lg">② 2차 관제 개입·자체 처리</span>
+              <span class="text-[11px] font-bold text-indigo-700">관제 컨트롤</span>
+            </div>
+            <p class="text-[11px] text-indigo-700 font-semibold mb-3">미해결·오류 이벤트·상담 요청 건만 관제가 개입합니다.</p>
+            <ol class="space-y-2 text-xs text-slate-800">
+              ${item.tier2Control.map((step, idx) => `
+                <li class="flex items-start gap-2 bg-indigo-50/60 p-2.5 rounded-xl border border-indigo-100">
+                  <span class="font-extrabold text-indigo-700 shrink-0">${idx + 1}.</span>
+                  <span class="leading-relaxed">${step}</span>
+                </li>
+              `).join("")}
+            </ol>
+          </div>
+        </div>
+
+        <!-- ③ 3차 점주 APP PUSH 이관 -->
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg">③ 3차 점주 APP PUSH 이관</span>
+              <span class="text-[11px] font-bold text-amber-800">현장·예외 이슈</span>
+            </div>
+            <p class="text-[11px] text-amber-800 font-semibold mb-3">현장 물리 조치·예외 승인이 필요한 이슈만 이관합니다.</p>
+            <ol class="space-y-2 text-xs text-slate-800">
+              ${item.tier3Owner.map((step, idx) => `
+                <li class="flex items-start gap-2 bg-amber-50/70 p-2.5 rounded-xl border border-amber-100">
+                  <span class="font-extrabold text-amber-800 shrink-0">${idx + 1}.</span>
+                  <span class="leading-relaxed">${step}</span>
+                </li>
+              `).join("")}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 예외·미해결·장애 대응 기준 -->
+      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs">
+          <span class="inline-block font-extrabold text-rose-900 bg-rose-100 px-2 py-0.5 rounded mr-2">④ 예외 · 미해결 · 장애 대응 기준</span>
+          <span class="text-rose-950 font-medium">${item.exceptionFlow}</span>
+        </div>
+      </div>
+
+      <!-- Next Step CTA to Tier 3 -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-indigo-300">다음 단계 · 3차 상세 실행 매뉴얼</div>
+          <div class="text-sm font-extrabold mt-0.5">관제사 실전 응대 멘트(빈칸 실시간 치환), 예외 상황별 대처 멘트, 연동 시스템 활용법을 확인합니다.</div>
+        </div>
+        <a href="#/domain/${domainId}/${item.id}/detail" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0 transition">
+          3차 상세 절차·멘트 열기 →
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 7. TIER 3 (3차 화면): 상세 응대 멘트 (빈칸 실시간 치환), 예외 대처, 연동 시스템
+// ============================================================================
+function renderTier3(domainId, itemId) {
+  const dom = DATA.domains.find(d => d.id === domainId);
+  const domainItems = DATA.items.filter(i => i.domain === domainId);
+  const idx = domainItems.findIndex(i => i.id === itemId);
+  if (!dom || idx === -1) return renderTier1(domainId);
+
+  const item = domainItems[idx];
+  const prevItem = domainItems[(idx - 1 + domainItems.length) % domainItems.length];
+  const nextItem = domainItems[(idx + 1) % domainItems.length];
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <!-- Tier 3 Header -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-md mb-1.5">
+            3차 화면 · 실전 응대 멘트 · 예외 대처 · 연동 시스템 (${dom.title} #${item.num})
+          </span>
+          <h2 class="text-xl font-extrabold text-slate-900">${item.title} — 상세 응대 및 시스템 매뉴얼</h2>
+          <p class="text-xs text-slate-600 mt-1">${item.shortDesc}</p>
+        </div>
+        <a href="#/domain/${domainId}/${item.id}" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl shrink-0 transition">
+          ← 2차 처리 FLOW로 돌아가기
+        </a>
+      </div>
+
+      <!-- Quick Summary Bar of Control vs Escalation -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-indigo-950">
+          <div class="font-extrabold text-indigo-800 mb-0.5">🎧 관제 컨트롤 핵심</div>
+          <div>${item.controlSummary}</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-950">
+          <div class="font-extrabold text-amber-800 mb-0.5">📲 점주 APP PUSH 이관 기준</div>
+          <div>${item.ownerSummary}</div>
+        </div>
+      </div>
+
+      <!-- Section 1: Step-by-Step Scripts -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">1. 관제사 표준 응대 멘트 (우측 빈칸 치환기 실시간 반영)</h3>
+          <span class="text-[11px] text-indigo-600 font-bold">클릭 시 복사 가능</span>
+        </div>
+        <div class="space-y-3">
+          ${item.scripts.map(sc => `
+            <div class="border border-slate-200 rounded-xl p-4 hover:border-indigo-300 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-md">${sc.label}</span>
+                <button onclick="copyScript('${encodeURIComponent(sc.text)}')" class="text-[11px] font-semibold bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 px-2.5 py-1 rounded-md transition">
+                  📋 멘트 복사
+                </button>
+              </div>
+              <p class="text-sm leading-relaxed text-slate-800 font-medium">${renderText(sc.text)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Section 2: Exceptions & Escalation Actions -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">2. 예외 · 돌발 상황별 대응 및 점주 이관 절차</h3>
+        <div class="space-y-3">
+          ${item.exceptions.map(ex => `
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">${ex.badge}</span>
+                  <h4 class="text-sm font-extrabold text-slate-900">${ex.title}</h4>
+                </div>
+                <button onclick="copyScript('${encodeURIComponent(ex.text)}')" class="text-[11px] font-semibold bg-white border border-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 px-2.5 py-1 rounded-md transition shrink-0">
+                  📋 복사
+                </button>
+              </div>
+              <p class="text-sm leading-relaxed text-slate-800">${renderText(ex.text)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Section 3: Related Systems -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">3. 연동 시스템 및 활용 방법</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${item.systems.map(sys => `
+            <div class="border border-slate-200 rounded-xl p-4 bg-indigo-50/30">
+              <div class="text-xs font-extrabold text-indigo-900 mb-1.5">🖥️ ${sys.name}</div>
+              <p class="text-xs text-slate-700 leading-relaxed">${sys.usage}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Bottom Prev / Next Item Navigation -->
+      <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-4 text-xs">
+        <a href="#/domain/${domainId}/${prevItem.id}/detail" class="font-bold text-slate-700 hover:text-indigo-600 transition">
+          ← 이전 항목: ${prevItem.title}
+        </a>
+        <a href="#/domain/${domainId}" class="font-bold text-slate-500 hover:text-slate-900 transition">
+          ${dom.title} 목록으로
+        </a>
+        <a href="#/domain/${domainId}/${nextItem.id}/detail" class="font-bold text-slate-700 hover:text-indigo-600 transition">
+          다음 항목: ${nextItem.title} →
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 8. ESCALATION VIEW (점주 이관 APP PUSH 통합 기준)
+// ============================================================================
+function renderEscalationView() {
+  const pushItems = DATA.items.map(item => {
+    const dom = DATA.domains.find(d => d.id === item.domain);
+    return { ...item, domainTitle: dom ? dom.title : "" };
+  });
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <div class="bg-gradient-to-r from-amber-900 via-slate-900 to-slate-900 text-white rounded-2xl p-6">
+        <span class="inline-block text-[11px] font-bold bg-amber-400/20 border border-amber-300/30 text-amber-200 px-2.5 py-0.5 rounded-full mb-2">
+          3차 이관 · 점주 APP PUSH 운영 표준
+        </span>
+        <h2 class="text-xl lg:text-2xl font-extrabold">관제 1차 처리 후 점주 이관(APP PUSH) 기준표</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+          관제실은 원격 조회·표준 안내·권한 내 결제/재배정을 우선 수행하며, <b>현장 물리 조치·예외 승인·긴급 안전 이슈</b>만 점주 APP PUSH로 이관합니다.
+        </p>
+      </div>
+
+      <!-- 3 Escalation Types -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${DATA.escalationRules.map(rule => {
+          const borderMap = {
+            amber: "border-amber-200 bg-amber-50/40",
+            blue: "border-blue-200 bg-blue-50/40",
+            rose: "border-rose-200 bg-rose-50/40"
+          };
+          const badgeMap = {
+            amber: "bg-amber-500 text-slate-950",
+            blue: "bg-blue-600 text-white",
+            rose: "bg-rose-600 text-white"
+          };
+          return `
+            <div class="border ${borderMap[rule.color]} bg-white rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div>
+                <span class="inline-block text-[11px] font-extrabold ${badgeMap[rule.color]} px-2.5 py-0.5 rounded-md mb-2">${rule.badge}</span>
+                <h3 class="text-base font-extrabold text-slate-900">${rule.type}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${rule.desc}</p>
+                <div class="mt-3 bg-white border border-slate-200 rounded-xl p-3 text-xs">
+                  <div class="font-extrabold text-slate-800 mb-1">해당 이슈 예시:</div>
+                  <p class="text-slate-600 leading-relaxed">${rule.examples}</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200/80 text-xs font-semibold text-slate-800">
+                <span class="text-indigo-700 font-extrabold">실행 절차:</span> ${rule.action}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <!-- 5 Mandatory Fields in Owner PUSH -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">📌 점주 APP PUSH 발송 필수 포함 5대 항목</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="font-extrabold text-indigo-700 mb-1">1. 호텔·객실·시각</div>
+            <p class="text-slate-700">예) ○○○호 / 21:15 접수 (위치 및 경과 시간)</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="font-extrabold text-indigo-700 mb-1">2. 유형·긴급도</div>
+            <p class="text-slate-700">예) [긴급] 시설고장 / [일반] 비품 추가 요청</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="font-extrabold text-indigo-700 mb-1">3. 상세·수량·사진</div>
+            <p class="text-slate-700">수건 ○장, 고장 증상 및 QR 첨부 사진 포함</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="font-extrabold text-indigo-700 mb-1">4. 원클릭 완료 회신</div>
+            <p class="text-slate-700">점주 APP에서 [접수 → 완료] 및 조치 사진 등록</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div class="font-extrabold text-rose-700 mb-1">5. 미처리 자동 재알림</div>
+            <p class="text-slate-700">일반 15분 / 긴급 5분 미확인 시 재알림 및 유선 호출</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 15-Item Escalation Matrix -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">전 15개 업무 항목별 점주 APP PUSH 이관 조건 일람</h3>
+        <div class="space-y-2">
+          ${pushItems.map(it => `
+            <div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 transition text-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded shrink-0 self-start">${it.domainTitle}</span>
+                <span class="font-extrabold text-slate-900 shrink-0">${it.title}</span>
+                <span class="text-amber-900 font-medium">→ ${it.ownerSummary}</span>
+              </div>
+              <a href="#/domain/${it.domain}/${it.id}" class="text-[11px] font-bold text-indigo-600 hover:underline shrink-0">FLOW 보기 →</a>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 9. SHIFT HANDOVER VIEW (A·B·C조 인수인계서 -> Links to new 3-domain items)
+// ============================================================================
+function renderShiftView(shiftKey) {
+  const s = DATA.shifts[shiftKey] || DATA.shifts.a;
+  const colorMap = {
+    blue: { hero: "from-blue-900 to-slate-900" },
+    emerald: { hero: "from-emerald-900 to-slate-900" },
+    slate: { hero: "from-slate-800 to-slate-950" }
+  };
+  const theme = colorMap[s.color];
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-3">
+        <div class="flex items-center gap-1.5">
+          <a href="#/shifts/a" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${shiftKey === 'a' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">A조 주간반 (09~17시)</a>
+          <a href="#/shifts/b" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${shiftKey === 'b' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">B조 저녁피크 (17~01시)</a>
+          <a href="#/shifts/c" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${shiftKey === 'c' ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'}">C조 심야새벽 (01~09시)</a>
+        </div>
+        <span class="text-[11px] font-bold text-slate-500 px-2">근무조별 실무 인수인계서</span>
+      </div>
+
+      <div class="bg-gradient-to-r ${theme.hero} text-white rounded-2xl p-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-full">${s.hours}</span>
+          <span class="text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-full">배치 인원: ${s.headcount}</span>
+        </div>
+        <h2 class="text-2xl font-extrabold">${s.name} 표준 업무 인수인계서</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">${s.badge}</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+          ${s.missions.map((m, i) => `
+            <div class="bg-white/10 border border-white/10 rounded-xl p-3.5">
+              <div class="text-xs font-extrabold text-indigo-200 mb-1">핵심 미션 ${i + 1}. ${m.title}</div>
+              <p class="text-xs text-slate-200 leading-relaxed">${m.desc}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">1. 시간대별 표준 근무 타임라인</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${s.timeline.map(t => `
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-extrabold text-indigo-700 mb-1">${t.time}</div>
+                <div class="text-xs font-bold text-slate-900 mb-2">${t.state}</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${renderText(t.action)}</p>
+              </div>
+              <div class="mt-3 pt-2 border-t border-slate-200/70 text-[10px] font-bold text-slate-500">시스템: ${t.sys}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">2. 본 조 핵심 수행 업무 (2차 처리 FLOW · 3차 상세 멘트 바로가기)</h3>
+        </div>
+        <div class="space-y-2.5">
+          ${s.tasks.map(t => `
+            <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 transition">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded shrink-0 ${t.priority.includes('최우선') ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${t.priority}</span>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-900">${t.title}</div>
+                  <div class="text-xs text-slate-600 mt-0.5">${t.note}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="#/domain/${t.domain}/${t.itemId}" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg transition">2차 FLOW</a>
+                <a href="#/domain/${t.domain}/${t.itemId}/detail" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-lg transition">3차 멘트·절차 →</a>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">📋 ${s.handoverTitle}</h3>
+          <span class="text-xs text-slate-500">클릭하여 교대 전 체크</span>
+        </div>
+        <div class="space-y-2">
+          ${s.handoverItems.map((item, idx) => `
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs font-medium text-slate-800 leading-relaxed"><b class="text-indigo-700 mr-1">${idx + 1}.</b> ${item}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 10. SEARCH & ROUTER
+// ============================================================================
+function renderSearchResults(query) {
+  const q = query.trim().toLowerCase();
+  const matches = DATA.items.filter(i => JSON.stringify(i).toLowerCase().includes(q));
+
+  return `
+    <div class="max-w-5xl mx-auto space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">🔍 “${escapeHtml(query)}” 통합 검색 결과 (총 ${matches.length}건)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">2차 처리 FLOW(관제 vs 점주 이관) 또는 3차 상세 멘트 화면으로 바로 이동할 수 있습니다.</p>
+        </div>
+        <button onclick="clearGlobalSearch()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg">검색 닫기</button>
+      </div>
+
+      ${matches.length > 0 ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${matches.map(item => {
+            const dom = DATA.domains.find(d => d.id === item.domain);
+            return `
+              <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${dom ? dom.title : ""}</span>
+                    <span class="text-sm font-extrabold text-slate-900">#${item.num} ${item.title}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">${item.shortDesc}</p>
+                  <div class="text-[11px] text-amber-800 bg-amber-50/70 rounded px-2 py-1 mt-2">
+                    <b>점주 이관:</b> ${item.ownerSummary}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="#/domain/${item.domain}/${item.id}" onclick="clearGlobalSearch()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg">2차 FLOW</a>
+                  <a href="#/domain/${item.domain}/${item.id}/detail" onclick="clearGlobalSearch()" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg">3차 상세 멘트 →</a>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">
+          검색어와 일치하는 업무나 멘트가 없습니다. 다른 키워드(예: 플렉티, 도어락, 환불, 추가 인원, 비품)로 검색해 보세요.
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderCurrentRoute() {
+  const searchVal = document.getElementById("globalSearch").value;
+  const hash = window.location.hash || "#/overview";
+  const route = hash.replace(/^#/, "");
+
+  updateCommonNav(route);
+
+  const container = document.getElementById("mainContent");
+  container.scrollTop = 0;
+
+  if (searchVal && searchVal.trim() !== "") {
+    container.innerHTML = renderSearchResults(searchVal);
+    return;
+  }
+
+  // Route matching across Tier 0 -> Tier 1 -> Tier 2 -> Tier 3
+  if (route.startsWith("/domain/")) {
+    const parts = route.split("/");
+    const domainId = parts[2];
+    const itemId = parts[3];
+    if (!itemId) {
+      container.innerHTML = renderTier1(domainId);
+    } else if (parts[4] === "detail") {
+      container.innerHTML = renderTier3(domainId, itemId);
+    } else {
+      container.innerHTML = renderTier2(domainId, itemId);
+    }
+  } else if (route === "/escalation") {
+    container.innerHTML = renderEscalationView();
+  } else if (route.startsWith("/shifts/")) {
+    const shiftKey = route.split("/")[2] || "a";
+    container.innerHTML = renderShiftView(shiftKey);
+  } else {
+    container.innerHTML = renderOverview();
+  }
+}
+
+function clearGlobalSearch() {
+  const inp = document.getElementById("globalSearch");
+  inp.value = "";
+  document.getElementById("clearSearchBtn").classList.add("hidden");
+  renderCurrentRoute();
+}
+
+document.getElementById("globalSearch").addEventListener("input", (e) => {
+  const btn = document.getElementById("clearSearchBtn");
+  if (e.target.value.trim() !== "") {
+    btn.classList.remove("hidden");
+  } else {
+    btn.classList.add("hidden");
+  }
+  renderCurrentRoute();
+});
+
+document.getElementById("clearSearchBtn").addEventListener("click", clearGlobalSearch);
+window.addEventListener("hashchange", renderCurrentRoute);
+
+// Boot
+bindBlankInputs();
+updateFilledBadge();
+if (!window.location.hash) {
+  window.location.hash = "#/overview";
+} else {
+  renderCurrentRoute();
+}
+</script>
+</body>
+</html>
